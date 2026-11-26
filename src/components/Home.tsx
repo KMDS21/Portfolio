@@ -25,7 +25,6 @@ const MoonIcon = () => (
 );
 
 export const Navbar = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
@@ -36,6 +35,13 @@ export const Navbar = () => {
       meta.setAttribute('content', theme === 'dark' ? '#0b0c0e' : '#eef0f3');
     }
   }, [theme]);
+
+  // the phone sheet is the kit's (assets/system.js): it owns .nav.is-open, aria-expanded,
+  // Escape, the tap-on-a-link close, body scroll lock and the close on resize. React only
+  // seeds the attribute here and never writes it again, so the two can never disagree.
+  useEffect(() => {
+    document.querySelector('.nav__toggle')?.setAttribute('aria-expanded', 'false');
+  }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -52,7 +58,7 @@ export const Navbar = () => {
           {site.name}
         </a>
 
-        <nav className="nav__links" aria-label="Main navigation">
+        <nav id="mobile-nav-links" className="nav__links" aria-label="Main navigation">
           {nav.map((item) => (
             <div className="nav__item" key={item.href}>
               <a className="nav__link" href={item.href}>
@@ -69,7 +75,7 @@ export const Navbar = () => {
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-pressed={theme === 'dark'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-btn)] border border-[var(--line)] bg-transparent text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="theme-switch flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-btn)] border border-[var(--line)] bg-transparent text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           </button>
@@ -87,7 +93,7 @@ export const Navbar = () => {
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-pressed={theme === 'dark'}
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-btn)] border border-[var(--line)] bg-transparent text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+            className="nav-theme flex h-11 w-11 cursor-pointer items-center justify-center rounded-[var(--r-btn)] border border-[var(--line)] bg-transparent text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
           </button>
@@ -95,61 +101,15 @@ export const Navbar = () => {
           <button
             className="nav__toggle"
             type="button"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-controls="mobile-nav-links"
+            aria-label="Menu"
           >
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              {menuOpen ? (
-                <path
-                  d="M4 4l10 10M14 4L4 14"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              ) : (
-                <path
-                  d="M2 5h14M2 13h14"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              )}
+              <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </button>
         </div>
       </div>
-
-      {menuOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="border-t border-[var(--line)] bg-[var(--bg)] px-6 py-5 lg:hidden"
-        >
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <a
-                  className="nav__link block py-1.5 text-base"
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-            <li className="pt-2">
-              <a
-                className="btn btn--primary w-full justify-center"
-                href="#projects"
-                onClick={() => setMenuOpen(false)}
-              >
-                View projects
-              </a>
-            </li>
-          </ul>
-        </div>
-      )}
     </header>
   );
 };
@@ -164,10 +124,26 @@ const Home = () => (
           <div className="span-3">
             <p className="hero__kicker">
               <span className="dot" aria-hidden="true" />
-              {site.role} · {site.location}
+              {site.role}
             </p>
             <h1 id="hero-h">{site.name}</h1>
             <p className="hero__lead">{site.tagline}</p>
+            {/* the pair sits with the words it belongs to — under the name and the
+                description — rather than out at the right line of the grid */}
+            <div className="hero__cta">
+              <div className="btn-row">
+                <a className="btn btn--primary" href="#projects">
+                  View projects
+                  <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                    <path className="m-arrow__stem" d="M1 6h8" />
+                    <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+                  </svg>
+                </a>
+                <a className="btn btn--secondary" href="#contact">
+                  Get in touch
+                </a>
+              </div>
+            </div>
           </div>
 
           <div
@@ -227,21 +203,6 @@ const Home = () => (
                 <b>06</b>
                 <span>Shipped &amp; active builds</span>
               </div>
-            </div>
-          </div>
-
-          <div className="span-3 start-10 hero__cta">
-            <div className="btn-row">
-              <a className="btn btn--primary" href="#projects">
-                View projects
-                <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
-                  <path className="m-arrow__stem" d="M1 6h8" />
-                  <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
-                </svg>
-              </a>
-              <a className="btn btn--secondary" href="#contact">
-                Get in touch
-              </a>
             </div>
           </div>
         </div>

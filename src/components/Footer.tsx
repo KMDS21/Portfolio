@@ -73,7 +73,7 @@ const Footer = () => (
 
       <div className="flex flex-col items-start justify-between gap-4 border-t border-[var(--line)] pt-6 sm:flex-row sm:items-center">
         <p className="m-0 text-sm text-[var(--muted)]">
-          © 2026 {site.name}. {site.location}.
+          © 2026 {site.name}.
         </p>
         <a
           href="#top"

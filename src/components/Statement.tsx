@@ -11,10 +11,14 @@ const Statement = () => {
       data-moment="word-highlight"
     >
       <div className="wrap">
+        {/* no eyebrow tag here: the sr-only h2 carries the section's name for assistive
+            tech, the visible line is only the statement itself */}
         <h2 className="sr-only">Engineering philosophy</h2>
-        <p className="t-h2 max-w-[28ch] font-medium leading-[1.2] tracking-[-0.03em] text-[var(--muted)]">
+        {/* .mo-wh__text is what the word-highlight moment keys on — without it the finder
+            takes the sr-only h2 above and scrubs words nobody can see */}
+        <p className="mo-wh__text statement__text">
           {before}
-          <strong className="font-medium text-[var(--accent)]">{highlightTarget}</strong>
+          <strong>{highlightTarget}</strong>
           {after}
         </p>
       </div>

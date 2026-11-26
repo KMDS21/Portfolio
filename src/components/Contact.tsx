@@ -98,12 +98,10 @@ const Contact = () => {
     <section id="contact" className="section" aria-labelledby="contact-h">
       <div className="wrap">
         <div className="section-head">
-          <h2 id="contact-h">
-            Get in Touch.{' '}
-            <span className="muted">
-              Open to software engineering internships, graduate roles and project collaborations.
-            </span>
-          </h2>
+          <h2 id="contact-h">Get in Touch.</h2>
+          <p className="section-head__sub">
+            Open to internships, graduate roles and project collaborations.
+          </p>
         </div>
 
         <div className="grid items-start gap-y-10">

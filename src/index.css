@@ -10,6 +10,173 @@ main > [id] {
   scroll-margin-top: calc(var(--nav, 72px) + 16px);
 }
 
+/* ---------------------------------------------------------------- the display frame
+   One column, one gutter, every screen width.
+   system.css already steps --gut at 24 / 48 / 80 (phone, tablet, desktop) and caps the
+   column at --container. This layer makes two guarantees on top of that, and it is
+   written so it always wins regardless of stylesheet order (html:root outranks the
+   kit's :root):
+     · floor — the gutter never drops below 24 / 48 / 80 at its breakpoint, on any
+       device down to 320px;
+     · cap   — past 1024px the gutter stops following the viewport upward. On a 1920
+       or 2560 display the column widens with the screen instead of sitting as a
+       narrow 1280 island with 320-640px of empty margin either side, while the
+       margin itself is held between 80px and 160px.
+   --pad (and with it the skip link, the inset grounds and the nav sheet) reads
+   --gut, so everything on the page stays on the same two lines. */
+@media (max-width: 639px) {
+  html:root { --gut: 24px; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  html:root { --gut: 48px; }
+}
+@media (min-width: 1024px) {
+  html:root { --gut: clamp(80px, 5vw, 160px); --container: 2240px; }
+}
+
+/* The column may grow, the line must not: every paragraph the page actually sets in
+   prose is already ch-capped; these keep the two places that are not from running the
+   full width of a large display. */
+#contact .link,
+.footer .link {
+  overflow-wrap: anywhere;
+}
+
+/* iOS and Android zoom the viewport when a focused field is set under 16px; on a phone
+   the form's 14px fields would otherwise jump the page on every tap. */
+@media (max-width: 639px) {
+  #contact input,
+  #contact textarea {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- the bar on a narrow phone
+   system.css sizes the bar for a 390px screen: name + primary button + menu button. This
+   name is 17 characters, and with the theme switch it needs 365px of the 342px there, so
+   the button row was pushed past the right line — flush to the screen edge at 390 and off
+   it below ~430. The bar therefore sheds the theme switch below 440px and, under 360px, the
+   primary button too. Nothing is lost: the kit's sheet (assets/system.js) carries both in
+   its fixed bottom bar, and it opens from the same menu button. */
+@media (max-width: 439px) {
+  .nav__bar .nav-theme {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .nav__bar .btn--primary {
+    display: none;
+  }
+}
+/* that sheet's bottom bar holds the actions the bar has had to shed. The bar above it
+   still carries the theme switch from 440px up, so the sheet's copy is hidden there and
+   only shown below 440 — where it sits left of the CTA instead of stretching the full
+   width of the bar. */
+.nav.is-open .nav__actions > .theme-switch {
+  justify-self: start;
+}
+@media (min-width: 440px) {
+  .nav.is-open .nav__actions > .theme-switch {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- section heads
+   Every section head is a short display title with its supporting sentence as a muted
+   sub-line under it, rather than the sentence running on from the title across three or
+   four lines as one block of text. */
+.section-head p.section-head__sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+/* a head centred in its section (Skills): the box centres, the text centres with it */
+.section-head--mid {
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+.section-head--mid p.section-head__sub {
+  max-width: 52ch;
+}
+
+/* the quote line: one sentence in the statement's voice under a section head — display
+   face, muted ink, one phrase lifted to the accent. Sized between the sub-line and the
+   statement itself so it reads as a pull-quote, not a second title. */
+.section-head p.section-quote {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight, 500);
+  font-size: clamp(20px, 0.7vw + 17px, 27px);
+  line-height: 1.32;
+  letter-spacing: var(--display-tracking);
+  text-wrap: balance;
+}
+.section-head p.section-quote strong {
+  color: var(--accent);
+  font-weight: inherit;
+}
+.section-head--mid p.section-quote {
+  max-width: 34ch;
+}
+
+/* the statement: an eyebrow over the line, the line set in the display face at the
+   section's own measure, so it reads as the page's one statement and not as a paragraph.
+   The word-highlight moment keys off .mo-wh__text (without it the finder takes the
+   sr-only h2 above the line and the animation runs on hidden text). */
+.statement__label {
+  margin: 0 0 var(--s-5);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.statement__text,
+.mo-wh__text.statement__text {
+  margin: 0;
+  max-width: 960px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight, 500);
+  font-size: var(--t-h2);
+  line-height: 1.16;
+  letter-spacing: var(--display-tracking);
+  text-wrap: pretty;
+}
+.statement__text strong {
+  color: var(--accent);
+  font-weight: inherit;
+}
+
+/* ---------------------------------------------------------------- one section per screen is a floor, not a lid
+   system.css fixes every section to exactly one screen (height: calc(var(--h) * 100svh))
+   from 1280px up, on the assumption the content fits one screen (708px at 1440x900).
+   Academic and Skills do not: their last rows were laid straight over the next section's
+   heading — the exact fault the kit itself fixes for 640-1279px by letting a section grow
+   past its screens instead of overlapping. This applies that same rule at every width: a
+   section is at least one screen tall and grows when its content needs more. Sections that
+   fit are unchanged (min-height == the old height). The :not() raises specificity above the
+   kit's `main > :is(section, .section)`, so this wins regardless of stylesheet order; the
+   hero is excluded — it keeps the kit's own fixed-first-screen rule. */
+@media (min-width: 1280px) {
+  main > section:not(.hero, .section--hero) {
+    height: auto;
+    min-height: calc(var(--h, 1) * 100vh);
+    min-height: calc(var(--h, 1) * 100svh);
+  }
+  html footer.closing {
+    height: auto;
+    min-height: calc(var(--h, 1) * 100vh);
+    min-height: calc(var(--h, 1) * 100svh);
+  }
+}
+
 /* Dark mode overrides for kit palette & UI frame tokens */
 html[data-theme="dark"] {
   color-scheme: dark;

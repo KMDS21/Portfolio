@@ -19,10 +19,8 @@ const Academic = () => (
   <section id="academic" className="section" aria-labelledby="academic-h">
     <div className="wrap">
       <div className="section-head">
-        <h2 id="academic-h">
-          Academic &amp; Leadership.{' '}
-          <span className="muted">Two degrees, one mission.</span>
-        </h2>
+        <h2 id="academic-h">Academic &amp; Leadership.</h2>
+        <p className="section-head__sub">Two degrees, one mission.</p>
       </div>
 
       {/* Education Cards — one per entry */}

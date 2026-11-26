@@ -6,9 +6,8 @@ const About = () => (
   <section id="about" className="section" aria-labelledby="about-h">
     <div className="wrap">
       <div className="section-head">
-        <h2 id="about-h">
-          About Me. <span className="muted">Undergraduate engineer &amp; student leader.</span>
-        </h2>
+        <h2 id="about-h">About Me.</h2>
+        <p className="section-head__sub">Undergraduate engineer &amp; student leader.</p>
       </div>
 
       <div className="grid items-center gap-y-10">

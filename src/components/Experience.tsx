@@ -10,9 +10,8 @@ const Experience = () => (
   >
     <div className="wrap">
       <div className="section-head">
-        <h2 id="exp-h">
-          Experience. <span className="muted">{experience.org}</span>
-        </h2>
+        <h2 id="exp-h">Experience.</h2>
+        <p className="section-head__sub">{experience.org}</p>
       </div>
 
       <div className="grid items-start gap-y-8">

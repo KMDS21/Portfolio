@@ -18,10 +18,10 @@ const Projects = () => {
       <div className="wrap">
         <div className="section-head section-head--row">
           <div>
-            <h2 id="projects-h">
-              Featured Projects.{' '}
-              <span className="muted">Production sites, full-stack apps and university builds.</span>
-            </h2>
+            <h2 id="projects-h">Featured Projects.</h2>
+            <p className="section-quote">
+              Real briefs. <strong>Real users.</strong>
+            </p>
           </div>
           <a
             className="link"

@@ -4,10 +4,11 @@ import { hasColouredIcon, TechIcon } from './TechIcon';
 const Skills = () => (
   <section id="skills" className="section ground-inverse" aria-labelledby="skills-h">
     <div className="wrap">
-      <div className="section-head">
-        <h2 id="skills-h">
-          Skills &amp; Stack. <span className="muted">Tools used across production and academic builds.</span>
-        </h2>
+      <div className="section-head section-head--mid">
+        <h2 id="skills-h">Skills &amp; Stack.</h2>
+        <p className="section-quote">
+          Stacks change. <strong>Craft holds.</strong>
+        </p>
       </div>
 
       <div className="mx-auto flex max-w-4xl flex-col gap-12 text-center">
