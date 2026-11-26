@@ -1,50 +1,185 @@
-import { motion } from 'framer-motion'; 
+import { useState } from 'react';
 import { projects, Project } from '../data/projects';
+import { hasColouredIcon, TechIcon } from './TechIcon';
+
+const statusTone = (status: string) => {
+  const s = status.toLowerCase();
+  if (s === 'shipped' || s === 'deployed' || s === 'complete') return 'is-done';
+  if (s === 'in progress') return 'is-you';
+  return '';
+};
 
 const Projects = () => {
-  return (
-    <section id="projects" className="py-28 bg-zinc-950">
-      <div className="max-w-7xl mx-auto px-6">
-        <motion.h2 
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          className="text-5xl font-semibold text-center mb-4"
-        >
-          Featured Projects
-        </motion.h2>
-        <p className="text-zinc-400 text-center mb-16">Recent work showcasing my skills</p>
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const active: Project = projects[selectedIndex] ?? projects[0];
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project: Project, index: number) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              whileHover={{ y: -12 }}
-              className="bg-zinc-900 rounded-3xl overflow-hidden cursor-pointer group"
-            >
-              <div className="h-64 overflow-hidden">
-                <img 
-                  src={project.img} 
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
-                  alt={project.title}
-                />
+  return (
+    <section id="projects" className="section" aria-labelledby="projects-h">
+      <div className="wrap">
+        <div className="section-head section-head--row">
+          <div>
+            <h2 id="projects-h">
+              Featured Projects.{' '}
+              <span className="muted">Production sites, full-stack apps and university builds.</span>
+            </h2>
+          </div>
+          <a
+            className="link"
+            href="https://github.com/KMDS21"
+            target="_blank"
+            rel="noreferrer"
+          >
+            See all on GitHub
+          </a>
+        </div>
+
+        {/* Mobile project switcher */}
+        <div
+          className="mb-4 flex flex-wrap gap-2 sm:hidden"
+          role="tablist"
+          aria-label="Select a project"
+        >
+          {projects.map((project, index) => {
+            const isSelected = index === selectedIndex;
+            return (
+              <button
+                key={project.title}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setSelectedIndex(index)}
+                className={`rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+                  isSelected
+                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]'
+                }`}
+              >
+                {project.title}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="app ui" role="region" aria-label="Project explorer">
+          {/* Left pane: selectable project list */}
+          <div className="app__pane app__pane--list">
+            <div className="ui-panel ui-win">
+              <div className="ui-win__bar">
+                <span className="ui-dots" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="ui-win__crumb">
+                  Projects <i>/</i> <b>{projects.length} builds</b>
+                </span>
               </div>
-              <div className="p-8">
-                <h3 className="text-2xl font-semibold mb-3">{project.title}</h3>
-                <p className="text-zinc-400 mb-6 line-clamp-3">{project.desc}</p>
-                <p className="text-blue-400 text-sm font-medium mb-6">{project.tech}</p>
-                
-                <a 
-                  href={project.link} 
-                  className="inline-block px-6 py-3 bg-white text-zinc-900 font-medium rounded-2xl hover:bg-blue-500 hover:text-white transition-all"
-                >
-                  View Project →
-                </a>
+
+              <ul className="ui-win__rows" role="tablist" aria-label="Project list">
+                {projects.map((project, index) => {
+                  const isSelected = index === selectedIndex;
+                  return (
+                    <li key={project.title} role="presentation">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setSelectedIndex(index)}
+                        className={`ui-win__row w-full cursor-pointer border-0 bg-transparent text-left transition-colors ${
+                          isSelected ? 'bg-[var(--surface)] font-medium' : 'hover:bg-[var(--surface)]/60'
+                        }`}
+                      >
+                        <span className="ui-avatar" data-tone={(index % 5) + 1}>
+                          0{index + 1}
+                        </span>
+                        <span className="ui-win__who">{project.title}</span>
+                        <span className="ui-win__sub">{project.kind}</span>
+                        <span className={`ui-win__st ${statusTone(project.status)}`}>
+                          {project.status}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+
+          {/* Right pane: selected project detail window */}
+          <div className="app__pane">
+            <div className="ui-panel ui-win flex h-full flex-col justify-between p-6 md:p-8">
+              <div>
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--u-line)] pb-4">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                    {active.kind}
+                  </span>
+                  <span className={`ui-win__st ${statusTone(active.status)}`}>
+                    {active.status}
+                  </span>
+                </div>
+
+                <h3 className="t-h3 mb-3 font-medium tracking-[-0.02em] text-[var(--ink)]">
+                  {active.title}
+                </h3>
+
+                <p className="mb-6 max-w-[56ch] text-[15px] leading-relaxed text-[var(--muted)]">
+                  {active.desc}
+                </p>
+
+                <div className="mb-6">
+                  <p className="mb-2.5 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                    Stack &amp; architecture
+                  </p>
+                  <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                    {active.stack.map((item) =>
+                      hasColouredIcon(item) ? (
+                        <li
+                          key={item}
+                          title={item}
+                          aria-label={item}
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-[var(--accent)]"
+                        >
+                          <TechIcon name={item} size={20} />
+                        </li>
+                      ) : (
+                        <li
+                          key={item}
+                          className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--ink)]"
+                        >
+                          {item}
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
               </div>
-            </motion.div>
-          ))}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--u-line)] pt-5">
+                <span className="font-mono text-xs text-[var(--muted)]">
+                  0{selectedIndex + 1} / 0{projects.length}
+                </span>
+
+                {active.link ? (
+                  <a
+                    href={active.link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn--primary"
+                  >
+                    Open repository
+                    <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                      <path className="m-arrow__stem" d="M1 6h8" />
+                      <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span className="font-mono text-xs text-[var(--muted)]">
+                    Private / client repository
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

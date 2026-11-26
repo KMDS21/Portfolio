@@ -1,128 +1,288 @@
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { site } from '../data/site';
+
+const SUBMIT_URL =
+  'https://script.google.com/macros/s/AKfycbz33lMbx98CGnfxI1XzPCRKQl8KhFXDL_uS0KZsEDanyTTMTh9dJm9m4HksfOjQVbZxFQ/exec';
+
+const MIN_FILL_MS = 2500;
+
+type Status = 'idle' | 'sending' | 'success' | 'error';
+
+interface FormState {
+  firstName: string;
+  lastName: string;
+  email: string;
+  message: string;
+  website: string;
+}
+
+const INITIAL: FormState = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  message: '',
+  website: '',
+};
+
+const fieldClass =
+  'w-full rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--ink)] outline-none transition-colors focus:border-[var(--accent)]';
 
 const Contact = () => {
-  const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    message: "",
-  });
+  const [form, setForm] = useState<FormState>(INITIAL);
+  const [status, setStatus] = useState<Status>('idle');
+  const [error, setError] = useState<string | null>(null);
+  const [mountedAt] = useState(() => Date.now());
 
-  const handleChange = (e: { target: { name: any; value: any; }; }) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = async (e: { preventDefault: () => void; }) => {
+  const validate = (): string | null => {
+    if (!form.firstName.trim()) return 'Please enter your first name.';
+    if (!form.lastName.trim()) return 'Please enter your last name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
+      return 'Please enter a valid email address.';
+    if (form.message.trim().length < 10)
+      return 'Please write a message of at least 10 characters.';
+    return null;
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (status === 'sending') return;
+
+    if (form.website || Date.now() - mountedAt < MIN_FILL_MS) {
+      setStatus('success');
+      setForm(INITIAL);
+      return;
+    }
+
+    const problem = validate();
+    if (problem) {
+      setError(problem);
+      setStatus('error');
+      return;
+    }
+
+    setError(null);
+    setStatus('sending');
 
     try {
-      await fetch("https://script.google.com/macros/s/AKfycbz33lMbx98CGnfxI1XzPCRKQl8KhFXDL_uS0KZsEDanyTTMTh9dJm9m4HksfOjQVbZxFQ/exec", {
-        method: "POST",
-        body: JSON.stringify(form),
+      const res = await fetch(SUBMIT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+        }),
       });
 
-      alert("Message sent successfully!");
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
 
-      setForm({
-        firstName: "",
-        lastName: "",
-        email: "",
-        message: "",
-      });
-    } catch (error) {
-      alert("Failed to send message");
-      console.error(error);
+      setStatus('success');
+      setForm(INITIAL);
+    } catch (err) {
+      console.error(err);
+      setStatus('error');
+      setError(
+        "Sorry, your message didn't go through. Please email me directly instead."
+      );
     }
   };
 
   return (
-    <section id="contact" className="py-28 bg-zinc-900">
-      <div className="max-w-4xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-5xl font-semibold mb-4">Let's Connect</h2>
-          <p className="text-zinc-400 max-w-md mx-auto">
-            Have a project in mind? I'm always excited to discuss new opportunities.
-          </p>
+    <section id="contact" className="section" aria-labelledby="contact-h">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="contact-h">
+            Get in Touch.{' '}
+            <span className="muted">
+              Open to software engineering internships, graduate roles and project collaborations.
+            </span>
+          </h2>
         </div>
 
-        <div className="grid md:grid-cols-5 gap-8">
-          <div className="md:col-span-2 space-y-8">
-            <div className="bg-zinc-800/50 p-8 rounded-3xl">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-blue-600/10 text-blue-500 rounded-2xl flex items-center justify-center text-2xl">✉️</div>
-                <div>
-                  <div className="text-sm text-zinc-400">Email</div>
-                  <a href="mailto:kaveesha.msilva@gmail.com" className="hover:text-blue-400">
-                    kaveesha.msilva@gmail.com
-                  </a>
-                </div>
-              </div>
+        <div className="grid items-start gap-y-10">
+          {/* Direct contact details */}
+          <div className="span-5 flex flex-col gap-4">
+            <div className="rounded-[var(--r-md)] border border-[var(--line)] bg-[var(--surface)] p-6">
+              <p className="mb-1 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                Email
+              </p>
+              <a
+                href={`mailto:${site.email}`}
+                className="link text-base font-medium text-[var(--ink)]"
+              >
+                {site.email}
+              </a>
             </div>
 
-            <div className="bg-zinc-800/50 p-8 rounded-3xl">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-blue-600/10 text-blue-500 rounded-2xl flex items-center justify-center text-2xl">📞</div>
-                <div>
-                  <div className="text-sm text-zinc-400">Phone</div>
-                  <a href="tel:+94763319400" className="hover:text-blue-400">
-                    +94 76 331 9400
-                  </a>
-                </div>
-              </div>
+            <div className="rounded-[var(--r-md)] border border-[var(--line)] bg-[var(--surface)] p-6">
+              <p className="mb-1 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                Location
+              </p>
+              <p className="m-0 text-base font-medium text-[var(--ink)]">
+                {site.location}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <a
+                href={site.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-[var(--r-md)] border border-[var(--line)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
+              >
+                <p className="mb-1 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                  LinkedIn
+                </p>
+                <p className="m-0 truncate text-sm font-medium text-[var(--ink)]">
+                  /{site.linkedinLabel}
+                </p>
+              </a>
+
+              <a
+                href={site.github}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-[var(--r-md)] border border-[var(--line)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
+              >
+                <p className="mb-1 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                  GitHub
+                </p>
+                <p className="m-0 truncate text-sm font-medium text-[var(--ink)]">
+                  @{site.githubLabel}
+                </p>
+              </a>
             </div>
           </div>
 
-          <div className="md:col-span-3 bg-zinc-800/30 p-10 rounded-3xl">
-            <form onSubmit={handleSubmit} className="space-y-6">
-
-              <div className="grid grid-cols-2 gap-6">
+          {/* Contact form */}
+          <div className="span-6 start-7 rounded-[var(--r-lg)] border border-[var(--line)] bg-[var(--surface)] p-6 md:p-8">
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+              <div
+                className="absolute -left-[9999px] h-px w-px overflow-hidden"
+                aria-hidden="true"
+              >
+                <label htmlFor="website">Leave this field empty</label>
                 <input
-                  name="firstName"
-                  value={form.firstName}
-                  onChange={handleChange}
+                  id="website"
+                  name="website"
                   type="text"
-                  placeholder="First name"
-                  className="bg-zinc-900 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-4 outline-none"
-                />
-
-                <input
-                  name="lastName"
-                  value={form.lastName}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
                   onChange={handleChange}
-                  type="text"
-                  placeholder="Last name"
-                  className="bg-zinc-900 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-4 outline-none"
                 />
               </div>
 
-              <input
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                type="email"
-                placeholder="Email address"
-                className="w-full bg-zinc-900 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-4 outline-none"
-              />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="firstName"
+                    className="mb-1.5 block text-sm font-medium text-[var(--ink)]"
+                  >
+                    First name
+                  </label>
+                  <input
+                    id="firstName"
+                    name="firstName"
+                    type="text"
+                    required
+                    placeholder="Alex"
+                    value={form.firstName}
+                    onChange={handleChange}
+                    className={fieldClass}
+                  />
+                </div>
 
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                placeholder="Tell me about your project..."
-                rows={6}
-                className="w-full bg-zinc-900 border border-zinc-700 focus:border-blue-500 rounded-3xl px-6 py-4 outline-none resize-none"
-              />
+                <div>
+                  <label
+                    htmlFor="lastName"
+                    className="mb-1.5 block text-sm font-medium text-[var(--ink)]"
+                  >
+                    Last name
+                  </label>
+                  <input
+                    id="lastName"
+                    name="lastName"
+                    type="text"
+                    required
+                    placeholder="Perera"
+                    value={form.lastName}
+                    onChange={handleChange}
+                    className={fieldClass}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-1.5 block text-sm font-medium text-[var(--ink)]"
+                >
+                  Email address
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="alex@company.example"
+                  value={form.email}
+                  onChange={handleChange}
+                  className={fieldClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="message"
+                  className="mb-1.5 block text-sm font-medium text-[var(--ink)]"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={4}
+                  required
+                  placeholder="Tell me about the role or project..."
+                  value={form.message}
+                  onChange={handleChange}
+                  className={`${fieldClass} resize-y`}
+                />
+              </div>
+
+              {status === 'error' && error && (
+                <p
+                  role="alert"
+                  className="m-0 rounded-[var(--r-sm)] border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm text-red-700"
+                >
+                  {error}
+                </p>
+              )}
+
+              {status === 'success' && (
+                <p
+                  role="status"
+                  className="m-0 rounded-[var(--r-sm)] border border-emerald-600/40 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-800"
+                >
+                  Message sent. Thanks for reaching out — I&rsquo;ll reply shortly.
+                </p>
+              )}
 
               <button
                 type="submit"
-                className="w-full py-5 bg-blue-600 hover:bg-blue-700 transition-colors rounded-3xl font-semibold text-lg"
+                disabled={status === 'sending'}
+                className="btn btn--primary w-full justify-center disabled:opacity-60"
               >
-                Send Message
+                {status === 'sending' ? 'Sending...' : 'Send message'}
               </button>
-
             </form>
           </div>
         </div>

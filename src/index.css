@@ -1,23 +1,70 @@
-@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* The kit's system.css owns the page's look; this file holds only what the kit
+   deliberately leaves to the page. No @tailwind base: preflight would reset the
+   kit's typography, spacing and controls after it. */
 
-.hero-bg {
-  background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+main > section[id],
+main > [id] {
+  scroll-margin-top: calc(var(--nav, 72px) + 16px);
 }
 
-.section-header {
-  position: relative;
+/* Dark mode overrides for kit palette & UI frame tokens */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --p-bg: #0b0c0e;
+  --p-surface: #14161a;
+  --p-ink: #eef0f3;
+  --p-muted: #98a0ad;
+  --p-accent: #4d6bff;
+  --p-accent-ink: #ffffff;
+  --p-action: #4d6bff;
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #14161a;
+  --p-inv-surface: #1d2026;
+  --p-inv-ink: #eef0f3;
+  --p-inv-muted: #98a0ad;
+
+  --bg: var(--p-bg);
+  --surface: var(--p-surface);
+  --ink: var(--p-ink);
+  --muted: var(--p-muted);
+  --accent: var(--p-accent);
+  --accent-ink: var(--p-accent-ink);
+  --action: var(--p-action);
+  --action-ink: var(--p-action-ink);
+  --line: rgb(238 240 243 / 0.12);
+
+  --u-bg: #121418;
+  --u-surface: #1a1d24;
+  --u-ink: #eef0f3;
+  --u-muted: #98a0ad;
+  --u-line: rgb(238 240 243 / 0.11);
+  --u-border: rgb(238 240 243 / 0.14);
 }
 
-.section-header:after {
-  content: '';
-  position: absolute;
-  width: 60px;
-  height: 3px;
-  background: #3b82f6;
-  bottom: -8px;
-  left: 0;
+html[data-theme="dark"] body {
+  background: var(--p-bg);
+  color: var(--p-ink);
+}
+
+html[data-theme="dark"] .ly-collage .pc-ci {
+  background: #14161a;
+  color: #eef0f3;
+  border: 1px solid rgb(238 240 243 / 0.12);
+}
+
+html[data-theme="dark"] .ly-collage .pc-ci .row {
+  border-top-color: rgb(238 240 243 / 0.12);
+}
+
+html[data-theme="dark"] .ly-collage .pc-ci .row.run span:last-child {
+  color: #6b87ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
