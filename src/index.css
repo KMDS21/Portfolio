@@ -123,10 +123,11 @@ main > [id] {
   max-width: 34ch;
 }
 
-/* the statement: an eyebrow over the line, the line set in the display face at the
-   section's own measure, so it reads as the page's one statement and not as a paragraph.
-   The word-highlight moment keys off .mo-wh__text (without it the finder takes the
-   sr-only h2 above the line and the animation runs on hidden text). */
+/* the statement: the line set in the display face across the full measure of the
+   section — the whole column, edge to edge of the wrap — so it reads as the page's one
+   statement and not as a paragraph. The word-highlight moment keys off .mo-wh__text
+   (without it the finder takes the sr-only h2 above the line and the animation runs on
+   hidden text). */
 .statement__label {
   margin: 0 0 var(--s-5);
   font-family: var(--font-mono);
@@ -140,18 +141,27 @@ main > [id] {
 .statement__text,
 .mo-wh__text.statement__text {
   margin: 0;
-  max-width: 960px;
+  width: 100%;
+  max-width: none;
   color: var(--muted);
   font-family: var(--font-display);
   font-weight: var(--display-weight, 500);
-  font-size: var(--t-h2);
-  line-height: 1.16;
+  font-size: clamp(30px, 3.4vw, 68px);
+  line-height: 1.14;
   letter-spacing: var(--display-tracking);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .statement__text strong {
   color: var(--accent);
   font-weight: inherit;
+}
+
+/* the statement sits centred in the page — the line, and every line of it, on the
+   section's own centre axis rather than hanging off the left edge. */
+.statement__text,
+.mo-wh__text.statement__text {
+  margin-inline: auto;
+  text-align: center;
 }
 
 /* ---------------------------------------------------------------- one section per screen is a floor, not a lid
@@ -167,13 +177,129 @@ main > [id] {
 @media (min-width: 1280px) {
   main > section:not(.hero, .section--hero) {
     height: auto;
-    min-height: calc(var(--h, 1) * 100vh);
-    min-height: calc(var(--h, 1) * 100svh);
+    min-height: 0;
   }
   html footer.closing {
     height: auto;
     min-height: calc(var(--h, 1) * 100vh);
     min-height: calc(var(--h, 1) * 100svh);
+  }
+}
+
+/* ---------------------------------------------------------------- section rhythm
+    system.css pads every section --padt above and --padb below (120/72 desktop, 96/48
+    phone). Against a min-height of one screen that put 192px of dead air between two
+    sections on a desktop and 144px on a phone — and far more where a section's content
+    ends short of its screen. The padding is tightened here so sections read as one
+    continuous page instead of a slide deck. The hero is excluded: it keeps the kit's
+    first-screen frame. */
+main > section:not(.hero, .section--hero) {
+  --padt: 72px;
+  --padb: 48px;
+}
+@media (max-width: 639px) {
+  main > section:not(.hero, .section--hero) {
+    --padt: 56px;
+    --padb: 32px;
+  }
+}
+/* a little more air between About and Experience specifically — the two run on
+   after each other with no head that marks the turn, so the seam needed a breath
+   of its own beyond the shared rhythm above. */
+#experience {
+  --padt: 120px;
+}
+@media (max-width: 639px) {
+  #experience {
+    --padt: 88px;
+  }
+}
+
+/* ---------------------------------------------------------------- the hero pair
+    The button row moved out of the grid's right line and under the name + description,
+    so it no longer inherits the triptych's right-align. It keeps a clear breath under
+    the description (--s-4 the lead itself carries, then a full step of its own) so the
+    pair reads as the next line of the headline block, not as a caption glued to it. */
+.hero-text .hero__cta {
+  justify-content: flex-start;
+  margin-top: var(--s-7, 40px);
+}
+.hero-text .hero__lead + .hero__cta,
+.hero-text .hero__lead ~ .hero__cta {
+  margin-top: clamp(28px, 3vw, 44px);
+}
+
+/* ---------------------------------------------------------------- college — About's right-hand collage
+    Two rules, split at 1024 where the kit puts the two columns side by side.
+    Below 1024 the columns stack: the collage is ordinary flow, two equal squares
+    per row (three across would shrink a group photo below what it needs).
+    From 1024 the collage is set to the description's own box — .about-side
+    stretches to the grid row the bio sets and the collage fills it absolutely, so
+    the right column can contribute no height of its own and both columns always
+    end on the same line, whatever the bio's length. Inside that box it is a
+    mosaic: the portrait takes a 2x2 block, one college frame takes a wide 2x1,
+    one runs wide along the bottom, and the rest are small cells. Every cell is
+    a 1fr share of the bio's height, so nothing can outgrow the text beside it. */
+.about-college {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.about-college__cell {
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.about-college__cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.45s ease;
+}
+.about-college__cell:hover img {
+  transform: scale(1.04);
+}
+@media (min-width: 1024px) {
+  .about-side {
+    position: relative;
+    align-self: stretch;
+  }
+  .about-college {
+    position: absolute;
+    inset: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+  .about-college__cell {
+    aspect-ratio: auto;
+    min-width: 0;
+    min-height: 0;
+  }
+  .about-college__cell.pc-1 {
+    grid-area: 1 / 1 / 3 / 3;
+  }
+  .about-college__cell.pc-2 {
+    grid-area: 1 / 3 / 2 / 5;
+  }
+  .about-college__cell.pc-3 {
+    grid-area: 2 / 3 / 3 / 4;
+  }
+  .about-college__cell.pc-4 {
+    grid-area: 2 / 4 / 3 / 5;
+  }
+  .about-college__cell.pc-5 {
+    grid-area: 3 / 1 / 4 / 2;
+  }
+  .about-college__cell.pc-6 {
+    grid-area: 3 / 2 / 4 / 3;
+  }
+  .about-college__cell.pc-7 {
+    grid-area: 3 / 3 / 4 / 5;
   }
 }
 
