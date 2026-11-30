@@ -207,11 +207,38 @@ main > section:not(.hero, .section--hero) {
    after each other with no head that marks the turn, so the seam needed a breath
    of its own beyond the shared rhythm above. */
 #experience {
-  --padt: 120px;
+  --padt: 160px;
 }
 @media (max-width: 639px) {
   #experience {
-    --padt: 88px;
+    --padt: 112px;
+  }
+}
+
+/* the About bio runs justified: with the measure cap gone the paragraphs fill the
+   span-7, so both edges sit on their column lines and the block meets the collage
+   on an even seam instead of a ragged one. */
+.about-bio {
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- About — a taller box
+    The section used to be exactly as tall as the bio's text (266px at 1440), which
+    made it the shortest block on the page and left the collage a thin strip. From
+    1024 the grid keeps a floor of its own; the bio stretches to it and spreads its
+    three paragraphs from the top line to the bottom line, and the collage — which
+    already fills .about-side absolutely — grows with the box, so words and photos
+    still start and end together. Below 1024 the columns stack in flow, so the floor
+    does not apply and nothing can be stretched past its content. */
+@media (min-width: 1024px) {
+  #about .grid {
+    min-height: clamp(520px, 64vh, 720px);
+  }
+  #about .grid > .span-7 {
+    align-self: stretch;
+    justify-content: space-between;
+    gap: var(--s-5, 24px);
   }
 }
 
@@ -229,6 +256,19 @@ main > section:not(.hero, .section--hero) {
   margin-top: clamp(28px, 3vw, 44px);
 }
 
+/* ---------------------------------------------------------------- the hero collage, right line
+    The action pair moved under the headline, so the columns it gave up at the right
+    line stayed empty: the kit kept the collage on start-4 span-6, two columns short
+    of the edge (and start-4 also matched Tailwind's start-4 inset utility, which
+    slid it a further 16px). From 1280 the collage takes span-7 on start-6 and runs
+    flush to the grid's right edge. 1024-1279 already has that arrangement from
+    layout.css; below 1024 the hero stacks and the columns do not apply. */
+@media (min-width: 1280px) {
+  .hero--triptych .ly-collage {
+    grid-column: 6 / span 7;
+  }
+}
+
 /* ---------------------------------------------------------------- college — About's right-hand collage
     Two rules, split at 1024 where the kit puts the two columns side by side.
     Below 1024 the columns stack: the collage is ordinary flow, two equal squares
@@ -237,9 +277,10 @@ main > section:not(.hero, .section--hero) {
     stretches to the grid row the bio sets and the collage fills it absolutely, so
     the right column can contribute no height of its own and both columns always
     end on the same line, whatever the bio's length. Inside that box it is a
-    mosaic: the portrait takes a 2x2 block, one college frame takes a wide 2x1,
-    one runs wide along the bottom, and the rest are small cells. Every cell is
-    a 1fr share of the bio's height, so nothing can outgrow the text beside it. */
+    mosaic: the awards ceremony takes a 2x2 block, the faculty team a wide 2x1,
+    two frames run wide along the bottom, and the rest are small cells. Every
+    cell is a 1fr share of the bio's height, so nothing can outgrow the text
+    beside it. */
 .about-college {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -267,6 +308,9 @@ main > section:not(.hero, .section--hero) {
   .about-side {
     position: relative;
     align-self: stretch;
+    /* the kit's start-8 column, restated here: the class also matches Tailwind's
+       start-8 inset utility, which slid the collage 32px right of its column */
+    grid-column-start: 8;
   }
   .about-college {
     position: absolute;
@@ -293,12 +337,9 @@ main > section:not(.hero, .section--hero) {
     grid-area: 2 / 4 / 3 / 5;
   }
   .about-college__cell.pc-5 {
-    grid-area: 3 / 1 / 4 / 2;
+    grid-area: 3 / 1 / 4 / 3;
   }
   .about-college__cell.pc-6 {
-    grid-area: 3 / 2 / 4 / 3;
-  }
-  .about-college__cell.pc-7 {
     grid-area: 3 / 3 / 4 / 5;
   }
 }

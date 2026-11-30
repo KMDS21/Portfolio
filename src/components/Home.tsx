@@ -156,7 +156,7 @@ const Home = () => (
           </div>
 
           <div
-            className="ly-collage span-6 start-4"
+            className="ly-collage span-6"
             role="img"
             aria-label="Engineering artifacts: TypeScript React code, portrait, GitHub Actions CI checks, and 6 shipped and active projects"
           >

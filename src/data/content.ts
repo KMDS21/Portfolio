@@ -1,9 +1,9 @@
 // Page copy. Plain facts only — sourced from portfolio-content-update.md.
 
 export const about = [
-  'I am a software engineering undergraduate at the University of Kelaniya and President of the Information Technology Students’ Association (ITSA). Three years in ITSA — from the digital media team to Vice President and now President — leading the executive committee and student, staff and industry collaboration.',
+  'I am a software engineering undergraduate at the University of Kelaniya and President of the Information Technology Students’ Association (ITSA). Three years in ITSA, from the digital media team to Vice President and now President, leading the executive committee and student, staff and industry collaboration.',
   'Since September 2026 I have been a Software Engineer Intern at Cyrus Information Technologies in Colombo: rebuilding the company website frontend, integrating its Express and MongoDB backend, taking part in white-box testing and dev hosting, and starting two new products.',
-  'Outside work I ship my own full-stack tools — a layered Task Manager with GitHub Actions CI and AWS deployment, and an AI-powered Sri Lanka trip planner as my final-year project.',
+  'Outside work I ship my own full-stack tools: a layered Task Manager with GitHub Actions CI and AWS deployment, and an AI-powered Sri Lanka trip planner as my final-year project.',
 ];
 
 // The moment turns every word to ink and the <strong> one to the accent.
