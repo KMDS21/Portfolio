@@ -14,7 +14,7 @@ const socialLinks = [
 ];
 
 const Footer = () => (
-  <footer className="footer border-t border-[var(--line)] bg-[var(--surface)]/40 py-14">
+  <footer className="footer border-t border-[var(--line)] py-14">
     <div className="wrap">
       <div className="grid gap-y-10 pb-10">
         <div className="span-5 flex flex-col gap-3">
@@ -29,14 +29,14 @@ const Footer = () => (
         </div>
 
         <div className="span-3">
-          <p className="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+          <p className="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
             Navigation
           </p>
           <nav aria-label="Footer navigation">
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {nav.map((item) => (
                 <li key={item.href}>
-                  <a className="link text-sm text-[var(--muted)]" href={item.href}>
+                  <a className="link text-sm text-[var(--ink)]" href={item.href}>
                     {item.label}
                   </a>
                 </li>
@@ -46,7 +46,7 @@ const Footer = () => (
         </div>
 
         <div className="span-4 flex flex-col gap-3">
-          <p className="m-0 font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+          <p className="m-0 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
             Connect
           </p>
           <a href={`mailto:${site.email}`} className="link text-sm font-medium text-[var(--ink)]">
@@ -60,7 +60,7 @@ const Footer = () => (
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Visit ${label} profile`}
-                className="flex h-11 w-11 items-center justify-center rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
+                className="f-social flex h-11 w-11 items-center justify-center rounded-[var(--r-sm)] transition-colors"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d={path} />
@@ -71,13 +71,13 @@ const Footer = () => (
         </div>
       </div>
 
-      <div className="flex flex-col items-start justify-between gap-4 border-t border-[var(--line)] pt-6 sm:flex-row sm:items-center">
+      <div className="f-legal flex flex-col items-start justify-between gap-4 border-t border-[var(--line)] pt-6 sm:flex-row sm:items-center">
         <p className="m-0 text-sm text-[var(--muted)]">
           © 2026 {site.name}.
         </p>
         <a
           href="#top"
-          className="rounded-full border border-[var(--line)] bg-[var(--bg)] px-4 py-1.5 text-xs font-medium text-[var(--muted)] no-underline transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
+          className="f-top rounded-full px-4 py-1.5 text-xs font-medium no-underline transition-colors"
         >
           Back to top ↑
         </a>

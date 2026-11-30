@@ -48,7 +48,7 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="nav">
+    <header className="nav nav--centre">
       <div className="wrap nav__bar">
         <a className="skip-link" href="#top">
           Skip to content

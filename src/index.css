@@ -25,13 +25,13 @@ main > [id] {
    --pad (and with it the skip link, the inset grounds and the nav sheet) reads
    --gut, so everything on the page stays on the same two lines. */
 @media (max-width: 639px) {
-  html:root { --gut: 24px; }
+  html:root { --gut: clamp(16px, 4vw, 24px); }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  html:root { --gut: 48px; }
+  html:root { --gut: clamp(28px, 4vw, 48px); }
 }
 @media (min-width: 1024px) {
-  html:root { --gut: clamp(80px, 5vw, 160px); --container: 2240px; }
+  html:root { --gut: clamp(40px, 3vw, 72px); --container: 100%; }
 }
 
 /* The column may grow, the line must not: every paragraph the page actually sets in
@@ -40,6 +40,41 @@ main > [id] {
 #contact .link,
 .footer .link {
   overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- footer — the accent band
+   The footer is the one place the page lets the accent out in volume: a ground washed
+   with it, the two column labels set in it, the links and social buttons carrying it,
+   and the legal row's rule and pill tinted to match. Every value is mixed from --accent
+   with color-mix rather than a hex, so the same four rules read correctly on the light
+   palette (#1f2de6) and the dark one (#4d6bff) with no second set of declarations, and
+   the ground tracks whichever theme is on. */
+.footer {
+  background: color-mix(in oklab, var(--accent) 6%, var(--bg));
+}
+.footer .f-social {
+  border: 1px solid color-mix(in oklab, var(--accent) 38%, transparent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  /* the icon itself stays ink black — the tint under it carries the colour, and a
+     blue glyph on a blue wash read as one blob rather than as an icon */
+  color: var(--ink);
+}
+.footer .f-social:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.footer .f-top {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.footer .f-top:hover {
+  background: transparent;
+  color: var(--accent);
+}
+.footer .f-legal {
+  border-top-color: color-mix(in oklab, var(--accent) 40%, var(--line));
 }
 
 /* iOS and Android zoom the viewport when a focused field is set under 16px; on a phone
@@ -205,41 +240,64 @@ main > section:not(.hero, .section--hero) {
 }
 /* a little more air between About and Experience specifically — the two run on
    after each other with no head that marks the turn, so the seam needed a breath
-   of its own beyond the shared rhythm above. */
+   of its own beyond the shared rhythm above. Both are held tighter than the shared
+   rhythm too: About is a short block of prose beside a photo box, and Experience
+   follows it closely, so the section reads as one continuous run of the page. */
+#about {
+  --padt: 36px;
+  --padb: 24px;
+}
 #experience {
-  --padt: 160px;
+  --padt: 88px;
+}
+/* the head's own gap comes down with it — the kit sets 48px (--head-gap) under every
+   section head, which is a screenful of air above a block this short. */
+#about .section-head {
+  margin-bottom: var(--s-5);
 }
 @media (max-width: 639px) {
+  #about {
+    --padt: 30px;
+    --padb: 18px;
+  }
   #experience {
-    --padt: 112px;
+    --padt: 64px;
   }
 }
 
 /* the About bio runs justified: with the measure cap gone the paragraphs fill the
-   span-7, so both edges sit on their column lines and the block meets the collage
+   span-6, so both edges sit on their column lines and the block meets the collage
    on an even seam instead of a ragged one. */
 .about-bio {
   text-align: justify;
   text-wrap: pretty;
 }
 
-/* ---------------------------------------------------------------- About — a taller box
-    The section used to be exactly as tall as the bio's text (266px at 1440), which
-    made it the shortest block on the page and left the collage a thin strip. From
-    1024 the grid keeps a floor of its own; the bio stretches to it and spreads its
-    three paragraphs from the top line to the bottom line, and the collage — which
-    already fills .about-side absolutely — grows with the box, so words and photos
-    still start and end together. Below 1024 the columns stack in flow, so the floor
-    does not apply and nothing can be stretched past its content. */
+/* ---------------------------------------------------------------- About — compact height matched to images
+    On desktop (>= 1024px), the grid keeps a compact height that fits the bio naturally
+    and the collage (.about-side -> .about-college) fills that exact height so words
+    and images start and end together without stretching the section. The floor sits
+    below the tightened bio's own height, so it only catches a short viewport — the
+    text, not the clamp, is what the section is measured by. */
 @media (min-width: 1024px) {
   #about .grid {
-    min-height: clamp(520px, 64vh, 720px);
+    min-height: clamp(200px, 24vh, 260px);
+    align-items: stretch;
   }
-  #about .grid > .span-7 {
-    align-self: stretch;
-    justify-content: space-between;
-    gap: var(--s-5, 24px);
+  /* scoped to the copy column: the collage is a .span-6 now too, and centring it
+     would undo .about-side's own stretch and collapse the absolutely-filled box */
+  #about .grid > .about-copy {
+    align-self: center;
+    justify-content: center;
+    gap: var(--s-3, 12px);
   }
+}
+
+/* the description runs the full width of the name's column. layout.css caps the
+   triptych lead at 30ch, which set it narrower than the headline above it — the
+   two now start and end on the same two lines. */
+.hero--triptych .hero__lead {
+  max-width: none;
 }
 
 /* ---------------------------------------------------------------- the hero pair
@@ -271,24 +329,31 @@ main > section:not(.hero, .section--hero) {
 
 /* ---------------------------------------------------------------- college — About's right-hand collage
     Two rules, split at 1024 where the kit puts the two columns side by side.
-    Below 1024 the columns stack: the collage is ordinary flow, two equal squares
-    per row (three across would shrink a group photo below what it needs).
+    Below 1024 the columns stack: the collage is ordinary flow, two equal cells per
+    row (three across would shrink a group photo below what it needs), each set at
+    3/2 so the six frames add a band of images rather than a wall of them.
     From 1024 the collage is set to the description's own box — .about-side
     stretches to the grid row the bio sets and the collage fills it absolutely, so
     the right column can contribute no height of its own and both columns always
     end on the same line, whatever the bio's length. Inside that box it is a
-    mosaic: the awards ceremony takes a 2x2 block, the faculty team a wide 2x1,
-    two frames run wide along the bottom, and the rest are small cells. Every
-    cell is a 1fr share of the bio's height, so nothing can outgrow the text
-    beside it. */
+    mosaic on two rows: the awards ceremony runs tall down the left edge, the
+    faculty team a wide 2x1 across the top beside it, and four frames sit small
+    under them. Two rows at the box's compact height keep every cell near-square;
+    a third row would cut them into strips. Every cell is a 1fr share of the bio's
+    height, so nothing can outgrow the text beside it. */
 .about-college {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-3);
 }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .about-college {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .about-college__cell {
   margin: 0;
-  aspect-ratio: 1;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -308,15 +373,15 @@ main > section:not(.hero, .section--hero) {
   .about-side {
     position: relative;
     align-self: stretch;
-    /* the kit's start-8 column, restated here: the class also matches Tailwind's
-       start-8 inset utility, which slid the collage 32px right of its column */
-    grid-column-start: 8;
+    /* six columns from the seventh: the bio holds 1-6, the collage 7-12, so the
+       pair splits the row exactly in half and centres as one block */
+    grid-column: 7 / span 6;
   }
   .about-college {
     position: absolute;
     inset: 0;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: var(--s-3);
   }
   .about-college__cell {
@@ -325,22 +390,22 @@ main > section:not(.hero, .section--hero) {
     min-height: 0;
   }
   .about-college__cell.pc-1 {
-    grid-area: 1 / 1 / 3 / 3;
+    grid-area: 1 / 1 / 3 / 2;
   }
   .about-college__cell.pc-2 {
-    grid-area: 1 / 3 / 2 / 5;
+    grid-area: 1 / 2 / 2 / 4;
   }
   .about-college__cell.pc-3 {
-    grid-area: 2 / 3 / 3 / 4;
+    grid-area: 1 / 4 / 2 / 5;
   }
   .about-college__cell.pc-4 {
-    grid-area: 2 / 4 / 3 / 5;
+    grid-area: 2 / 2 / 3 / 3;
   }
   .about-college__cell.pc-5 {
-    grid-area: 3 / 1 / 4 / 3;
+    grid-area: 2 / 3 / 3 / 4;
   }
   .about-college__cell.pc-6 {
-    grid-area: 3 / 3 / 4 / 5;
+    grid-area: 2 / 4 / 3 / 5;
   }
 }
 
