@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="src/images/hero-portrait.webp" width="260" alt="Kaveesha De Silva" />
-</p>
-
 # Kaveesha De Silva — Portfolio
 
 Personal portfolio site showcasing my projects, skills, and contact details.
