@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import about1 from '../images/about-1.webp';
 import about2 from '../images/about-2.webp';
 import about3 from '../images/about-3.webp';
@@ -15,8 +16,53 @@ const activityPhotos = [
   { src: about6, alt: 'ITSA leadership and team moment' },
 ];
 
-const Academic = () => (
-  <section id="academic" className="section" aria-labelledby="academic-h">
+const Academic = () => {
+  const railRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    if (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      rail.style.setProperty('--rail-p', '1');
+      return;
+    }
+
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const rect = rail.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const start = vh * 0.92;
+      const end = vh * 0.34;
+      const raw = (start - rect.top) / Math.max(1, start - end);
+      const clamped = Math.min(1, Math.max(0, raw));
+      rail.style.setProperty('--rail-p', clamped.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  return (
+    <section id="academic" className="section" aria-labelledby="academic-h">
     <div className="wrap">
       <div className="section-head">
         <h2 id="academic-h">Academic &amp; Leadership.</h2>
@@ -73,9 +119,12 @@ const Academic = () => (
           </span>
         </div>
 
-        <ul className="grid rail m-0 list-none p-0">
+        <ul ref={railRef} className="grid rail rail--stages m-0 list-none p-0">
           {leadership.map((role) => (
-            <li key={role.title} className={`span-4 ${role.now ? 'is-now' : ''}`}>
+            <li
+              key={role.title}
+              className={`span-4 rail__stage ${role.now ? 'is-now' : ''}`}
+            >
               <div className="rail__bar">
                 <span
                   className={`rail__dot ${role.now ? 'is-now' : ''}`}
@@ -112,6 +161,7 @@ const Academic = () => (
       </div>
     </div>
   </section>
-);
+  );
+};
 
 export default Academic;

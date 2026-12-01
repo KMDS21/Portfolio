@@ -4,7 +4,7 @@ export const site = {
   company: 'Cyrus Information Technologies (Pvt) Ltd',
   tagline: 'Software Engineer Intern at Cyrus IT, Colombo, since September 2026, and President of ITSA at the University of Kelaniya. I build web, mobile and cloud products.',
   email: 'kaveesha.msilva@gmail.com',
-  location: 'Horana, Sri Lanka',
+  location: 'Panadura, Sri Lanka',
   linkedin: 'https://www.linkedin.com/in/kaveeshadesilva/',
   github: 'https://github.com/KMDS21',
   githubLabel: 'KMDS21',

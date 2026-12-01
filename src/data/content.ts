@@ -17,23 +17,29 @@ export interface Role {
   dates: string;
   bullets: string[];
   tech: string;
+  now?: boolean;
 }
 
-export const experience: Role = {
-  title: 'Software Engineer Intern',
-  org: 'Cyrus Information Technologies (Pvt) Ltd',
-  place: 'Colombo 06, Sri Lanka · On-site',
-  dates: 'Sep 2026 – present · 6-month internship (planned end 14 Mar 2027)',
-  bullets: [
-    'Rebuilt the Cyrus IT website frontend in React, Vite and TypeScript',
-    'Integrated it with an Express and MongoDB backend',
-    'Ran white-box and progress testing reviews with the team',
-    'Set up dev hosting on a custom domain for QA',
-    'Wrote a four-layer backend test suite for V2',
-    'Started ReadyCube and the company’s new e-commerce platform',
-  ],
-  tech: 'React, Vite, TypeScript, Node.js, Express, MongoDB, Next.js, shadcn/ui, Prisma, Git',
-};
+export const experiences: Role[] = [
+  {
+    title: 'Software Engineer Intern',
+    org: 'Cyrus Information Technologies (Pvt) Ltd',
+    place: 'Colombo 06, Sri Lanka · On-site',
+    dates: 'Sep 2026 – present · 6-month internship (planned end 14 Mar 2027)',
+    now: true,
+    bullets: [
+      'Rebuilt the Cyrus IT website frontend in React, Vite and TypeScript',
+      'Integrated it with an Express and MongoDB backend',
+      'Ran white-box and progress testing reviews with the team',
+      'Set up dev hosting on a custom domain for QA',
+      'Wrote a four-layer backend test suite for V2',
+      'Started ReadyCube and the company’s new e-commerce platform',
+    ],
+    tech: 'React, Vite, TypeScript, Node.js, Express, MongoDB, Next.js, shadcn/ui, Prisma, Git',
+  },
+];
+
+export const experience: Role = experiences[0];
 
 export interface LeadershipRole {
   title: string;

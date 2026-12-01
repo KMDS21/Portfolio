@@ -226,20 +226,16 @@ main > [id] {
 }
 
 /* ---------------------------------------------------------------- one section per screen is a floor, not a lid
-   system.css fixes every section to exactly one screen (height: calc(var(--h) * 100svh))
-   from 1280px up, on the assumption the content fits one screen (708px at 1440x900).
-   Academic and Skills do not: their last rows were laid straight over the next section's
-   heading — the exact fault the kit itself fixes for 640-1279px by letting a section grow
-   past its screens instead of overlapping. This applies that same rule at every width: a
-   section is at least one screen tall and grows when its content needs more. Sections that
-   fit are unchanged (min-height == the old height). The :not() raises specificity above the
-   kit's `main > :is(section, .section)`, so this wins regardless of stylesheet order; the
-   hero is excluded — it keeps the kit's own fixed-first-screen rule. */
+   system.css fixes every section to 100svh (or 100lvh on mobile / tablet), which leaves
+   huge blank vertical gaps around shorter sections like Statement, About, Skills and Contact.
+   Only the Hero keeps the full-viewport frame; every other section sizes naturally to its
+   content across ALL screen widths so scrolling feels continuous and usable. */
+main > section:not(.hero, .section--hero) {
+  height: auto;
+  min-height: 0;
+  --head-gap: clamp(24px, 2.5vw, 40px);
+}
 @media (min-width: 1280px) {
-  main > section:not(.hero, .section--hero) {
-    height: auto;
-    min-height: 0;
-  }
   html footer.closing {
     height: auto;
     min-height: calc(var(--h, 1) * 100vh);
@@ -248,46 +244,35 @@ main > [id] {
 }
 
 /* ---------------------------------------------------------------- section rhythm
-    system.css pads every section --padt above and --padb below (120/72 desktop, 96/48
-    phone). Against a min-height of one screen that put 192px of dead air between two
-    sections on a desktop and 144px on a phone — and far more where a section's content
-    ends short of its screen. The padding is tightened here so sections read as one
-    continuous page instead of a slide deck. The hero is excluded: it keeps the kit's
-    first-screen frame. */
+   Balanced vertical padding so consecutive light sections don't accumulate excessive dead air,
+   and inverse-ground bands (Experience, Skills) have symmetric top & bottom breathing room. */
 main > section:not(.hero, .section--hero) {
-  --padt: 72px;
+  --padt: 56px;
   --padb: 48px;
 }
-@media (max-width: 639px) {
-  main > section:not(.hero, .section--hero) {
-    --padt: 56px;
-    --padb: 32px;
-  }
+main > section.ground-inverse {
+  --padt: 64px;
+  --padb: 64px;
 }
-/* a little more air between About and Experience specifically — the two run on
-   after each other with no head that marks the turn, so the seam needed a breath
-   of its own beyond the shared rhythm above. Both are held tighter than the shared
-   rhythm too: About is a short block of prose beside a photo box, and Experience
-   follows it closely, so the section reads as one continuous run of the page. */
 #about {
   --padt: 36px;
-  --padb: 24px;
+  --padb: 72px;
 }
-#experience {
-  --padt: 88px;
-}
-/* the head's own gap comes down with it — the kit sets 48px (--head-gap) under every
-   section head, which is a screenful of air above a block this short. */
 #about .section-head {
   margin-bottom: var(--s-5);
 }
 @media (max-width: 639px) {
+  main > section:not(.hero, .section--hero) {
+    --padt: 40px;
+    --padb: 36px;
+  }
+  main > section.ground-inverse {
+    --padt: 48px;
+    --padb: 48px;
+  }
   #about {
     --padt: 30px;
-    --padb: 18px;
-  }
-  #experience {
-    --padt: 64px;
+    --padb: 56px;
   }
 }
 
@@ -348,8 +333,26 @@ main > section:not(.hero, .section--hero) {
     flush to the grid's right edge. 1024-1279 already has that arrangement from
     layout.css; below 1024 the hero stacks and the columns do not apply. */
 @media (min-width: 1280px) {
+  .hero--triptych .hero__grid > :first-child {
+    grid-column: 1 / span 5;
+  }
   .hero--triptych .ly-collage {
     grid-column: 6 / span 7;
+  }
+}
+
+/* Keep "Kaveesha De Silva" on a single line across every screen size (320px phone to 4K) */
+.nav__logo,
+.hero--triptych h1,
+.footer .span-5 span {
+  white-space: nowrap;
+}
+.hero--triptych h1 {
+  font-size: clamp(26px, 7.5vw, 40px);
+}
+@media (min-width: 1024px) {
+  .hero--triptych h1 {
+    font-size: clamp(30px, 2.9vw, 50px);
   }
 }
 
@@ -538,6 +541,214 @@ html[data-theme="dark"] .ly-collage .pc-ci { --pc-live: #6b87ff; }
    this card's padding-bottom, so both the band and the floor move together. */
 @media (max-width: 639px) {
   .ly-collage .pc-ci { --m-safe: 3cqw; }
+}
+.ly-collage .pc-ci {
+  --m-safe: 3cqw;
+}
+.ly-collage .loop-pause {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- experience career path
+   Vertical timeline rail for position hierarchy: draws downward when the section enters
+   the viewport, with a glowing node on active/current roles. */
+.exp-path__rail {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 4px;
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.exp-path__dot {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  border: 2px solid var(--bg);
+  z-index: 1;
+}
+.exp-path__dot.is-now {
+  background: #4d6bff;
+  box-shadow: 0 0 0 4px rgb(77 107 255 / 0.22);
+}
+.exp-path__line {
+  width: 2px;
+  flex: 1 1 auto;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    #4d6bff 0%,
+    color-mix(in oklab, var(--ink) 28%, transparent) 65%,
+    transparent 100%
+  );
+  transform-origin: top center;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .exp-path__dot.is-now::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1.5px solid #4d6bff;
+    animation: expNodePulse 2.4s cubic-bezier(.22, 1, .36, 1) infinite;
+  }
+
+  html.has-reveal:not([data-motion="off"]) #experience .exp-path__dot {
+    transform: scale(0.35);
+    opacity: 0;
+    transition:
+      transform 420ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)) 80ms,
+      opacity 420ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)) 80ms;
+  }
+  html.has-reveal:not([data-motion="off"]) #experience .exp-path__line {
+    transform: scaleY(0);
+    transition: transform 760ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)) 180ms;
+  }
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .exp-path__dot {
+    transform: scale(1);
+    opacity: 1;
+  }
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .exp-path__line {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes expNodePulse {
+  0% { transform: scale(0.85); opacity: 0.85; }
+  70%, 100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- ITSA leadership scroll-scrubbed rail line
+   Draws the rail line slowly right-to-left (Digital Media -> Vice President -> President)
+   in direct sync with scroll progress (--rail-p: 0..1), without highlighting position text. */
+.rail--stages {
+  --rail-p: 1;
+}
+.rail--stages .rail__stage:nth-child(3) {
+  --seg-p: clamp(0, calc(var(--rail-p, 1) * 3), 1);
+}
+.rail--stages .rail__stage:nth-child(2) {
+  --seg-p: clamp(0, calc((var(--rail-p, 1) - 0.3333) * 3), 1);
+}
+.rail--stages .rail__stage:nth-child(1) {
+  --seg-p: clamp(0, calc((var(--rail-p, 1) - 0.6666) * 3), 1);
+}
+.rail--stages .rail__bar {
+  position: relative;
+}
+.rail--stages .rail__bar::after {
+  background: var(--accent);
+  height: 2px;
+  border-radius: 999px;
+  transform-origin: right center;
+  transform: scaleX(var(--seg-p, 1));
+  transition: transform 90ms linear;
+}
+.rail--stages .rail__dot {
+  transform: scale(calc(0.85 + 0.25 * var(--seg-p, 1)));
+  transition: transform 90ms linear;
+}
+
+/* ---------------------------------------------------------------- section scroll reveals
+   Staggered, GPU-composited entrances (opacity + translateY) aligned with the kit's
+   --m-ease-enter curve. Only active when .has-reveal is set by App.tsx and motion is on,
+   so static/test renders and reduced-motion users always see full opacity. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.has-reveal:not([data-motion="off"]) main > section:not(.hero, [data-moment="word-highlight"]) .section-head,
+  html.has-reveal:not([data-motion="off"]) main > section:not(.hero) .about-bio,
+  html.has-reveal:not([data-motion="off"]) main > section:not(.hero) .about-college__cell,
+  html.has-reveal:not([data-motion="off"]) #experience .span-4,
+  html.has-reveal:not([data-motion="off"]) #experience .span-7 li,
+  html.has-reveal:not([data-motion="off"]) #academic .flex.flex-col > div,
+  html.has-reveal:not([data-motion="off"]) #academic .rail > li,
+  html.has-reveal:not([data-motion="off"]) #academic .frame--photo,
+  html.has-reveal:not([data-motion="off"]) #projects .app.ui,
+  html.has-reveal:not([data-motion="off"]) #skills ul > li,
+  html.has-reveal:not([data-motion="off"]) #contact .span-5 > div,
+  html.has-reveal:not([data-motion="off"]) #contact .span-6,
+  html.has-reveal:not([data-motion="off"]) footer.footer .wrap > div {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 580ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)),
+      transform 580ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1));
+    will-change: opacity, transform;
+  }
+
+  html.has-reveal:not([data-motion="off"]) main > section.is-revealed .section-head,
+  html.has-reveal:not([data-motion="off"]) main > section.is-revealed .about-bio,
+  html.has-reveal:not([data-motion="off"]) main > section.is-revealed .about-college__cell,
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-4,
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li,
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .flex.flex-col > div,
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .rail > li,
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo,
+  html.has-reveal:not([data-motion="off"]) #projects.is-revealed .app.ui,
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li,
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div,
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-6,
+  html.has-reveal:not([data-motion="off"]) footer.footer.is-revealed .wrap > div {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Stagger delays so headings lead, followed by text, items, and media */
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-bio:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-4,
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .flex.flex-col > div:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #projects.is-revealed .app.ui,
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div:nth-child(1) { transition-delay: 80ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-bio:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .flex.flex-col > div:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-6 { transition-delay: 140ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-bio:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) footer.footer.is-revealed .wrap > div:nth-child(2) { transition-delay: 200ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .rail > li:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(1) { transition-delay: 90ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .rail > li:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(2) { transition-delay: 140ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .rail > li:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(3) { transition-delay: 190ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(4),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(4),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(4),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(4) { transition-delay: 240ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(5),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(5),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(5),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(5) { transition-delay: 290ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(6),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(6),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(6),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(n+6) { transition-delay: 340ms; }
+
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(7) { transition-delay: 390ms; }
 }
 
 @media (prefers-reduced-motion: reduce) {
