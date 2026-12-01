@@ -271,6 +271,18 @@ main > section.ground-inverse {
   --padt: 28px;
 }
 @media (max-width: 639px) {
+  /* system.css floors every non-hero section at 100lvh on a phone, and its selector
+     `main > :is(section, .section):not(.hero, .section--hero)` scores (0,2,1) — the
+     :is() picks up .section — which outranks the all-width `min-height: 0` above
+     ((0,1,2)). So that override never took below 640px, and a short section kept a
+     whole screen of dead air under its content: the Statement ended 535px above the
+     About heading while every other join sat at 56-108px. One notch more specific,
+     and the floor is gone here — every other section already runs taller than the
+     viewport, so only the Statement actually moves. */
+  main > section.section:not(.hero, .section--hero) {
+    height: auto;
+    min-height: 0;
+  }
   main > section:not(.hero, .section--hero) {
     --padt: 40px;
     --padb: 36px;
@@ -279,9 +291,13 @@ main > section.ground-inverse {
     --padt: 48px;
     --padb: 48px;
   }
+  /* #about's 88/96 above is an id rule (1,0,0) and would outrank the section default
+     (0,1,2) at every width — this override is what actually makes About join its
+     neighbours on the normal rhythm below 640px. Same numbers as the default, kept
+     explicit so the id rule is neutralised, not deleted. */
   #about {
-    --padt: 64px;
-    --padb: 72px;
+    --padt: 40px;
+    --padb: 36px;
   }
   #academic {
     --padb: 16px;
@@ -349,7 +365,9 @@ main > section.ground-inverse {
     layout.css; below 1024 the hero stacks and the columns do not apply. */
 /* ---------------------------------------------------------------- centered hero + animated signature */
 main > section.hero.hero--centered {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 0;
   overflow: hidden;
   padding: var(--nav, 72px) 0 0;
   min-height: 100svh;
@@ -357,6 +375,27 @@ main > section.hero.hero--centered {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* ---------------------------------------------------------------- the landing frame stays put
+   The hero is the page's ground, not its first slide: it pins to the top of the viewport and
+   everything after it travels over it — one sheet moving across a fixed picture. Two things
+   make that work: every section after the hero takes the page's own ground (so the pinned
+   hero never shows through) and sits above it (z-index 1); the footer is outside main, so it
+   is raised the same way or the pinned hero would paint over it. The picture softens as the
+   sheet advances — --hero-p, written by Home.tsx.
+
+   The wrapper in App.tsx carries overflow-x: clip rather than hidden for this: hidden makes
+   it a scroll container, and a scroll container that never scrolls is a sticky element that
+   never sticks. */
+main > section:not(.hero, .section--hero) {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+}
+footer.footer {
+  position: relative;
+  z-index: 1;
 }
 main > section.hero.hero--centered > .wrap {
   position: relative;
@@ -368,18 +407,41 @@ main > section.hero.hero--centered > .wrap {
   height: auto;
   min-height: 0;
   margin-block: auto;
+  /* The frame goes out of focus as a whole: the words take the same --hero-p clock as
+     the bands, so the pinned landing page softens while you scroll. A blur on the smooth
+     bands alone is invisible — the visible cue in this layout is the type. */
+  filter: blur(calc(var(--hero-p, 0) * var(--hero-blur-text, 8px)));
 }
 .hero-fold-bg {
   position: absolute;
-  inset: 0;
+  /* The bands' colour has to clip *outside* the hero box: a filter is applied after
+     overflow:hidden clips, so at inset:0 the blur's own soft rim would wash the bands
+     out along the hero's border. The overhang stays inside the section's overflow:hidden. */
+  inset: -48px;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  /* --hero-p runs from 0 at the top of the page to 1 when the landing frame has gone
+     soft, written by Home.tsx. The bands and the words both read it (below); the
+     sections that climb over the hero never do. */
+  filter: blur(calc(var(--hero-p, 0) * var(--hero-blur, 14px)));
   --fold-a: #f7f8fa;
   --fold-b: #eef0f3;
   --fold-c: #e5e8ee;
   --fold-shadow: rgb(11 12 14 / 0.055);
   --fold-edge: rgb(255 255 255 / 0.72);
+}
+@media (min-width: 1024px) {
+  .hero-fold-bg { --hero-blur: 22px; }
+  main > section.hero.hero--centered > .wrap { --hero-blur-text: 12px; }
+}
+/* motion off: the ground rests at one fixed soft blur and never reads the scroll, and the
+   words stay crisp — these win over the rules above by source order and by specificity. */
+html[data-motion="off"] .hero-fold-bg { filter: blur(4px); }
+html[data-motion="off"] main > section.hero.hero--centered > .wrap { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-fold-bg { filter: blur(4px); }
+  main > section.hero.hero--centered > .wrap { filter: none; }
 }
 html[data-theme="dark"] .hero-fold-bg {
   --fold-a: #14171d;
