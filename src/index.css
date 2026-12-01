@@ -425,6 +425,9 @@ main > section.hero.hero--centered > .wrap {
      soft, written by Home.tsx. The bands and the words both read it (below); the
      sections that climb over the hero never do. */
   filter: blur(calc(var(--hero-p, 0) * var(--hero-blur, 14px)));
+  /* the paper floor: the strips stop at their own edges, so the frame itself carries the
+     field's mid tone — no corner can ever fall through to the page behind */
+  background: var(--fold-b);
   --fold-a: #f7f8fa;
   --fold-b: #eef0f3;
   --fold-c: #e5e8ee;
@@ -467,6 +470,33 @@ html[data-theme="dark"] .hero-fold-bg {
 .hero-fold-bg__band--3 { left: 38vw; }
 .hero-fold-bg__band--4 { left: 64vw; }
 .hero-fold-bg__band--5 { left: 88vw; }
+/* The strips are spaced in vw but each one is tilted, so the whole field's footprint
+   slides sideways with distance from the hero's middle: about 0.31 × hero-height to the
+   left at the top edge, the same to the right at the bottom. Five strips overrun both
+   edges on a wide screen; on a phone (and a portrait tablet) the field stops short and
+   the top-right and bottom-left corners fall outside it, leaving a flat patch where the
+   folds stop. These two outer folds are off-screen at mid-height at every size
+   (the min/max clamp keeps their inner edge past 0 / 100vw there, so the five visible
+   strips are untouched) and only slide into view at those two corners. The svh term is
+   the 0.31 × height travel; the vw term keeps them clear of the screen on wide desktops. */
+.hero-fold-bg__band--6 { left: min(-38vw, calc(3vw - 32svh)); }
+.hero-fold-bg__band--7 { left: max(calc(104vw + 48px), calc(100vw + 32svh - 37vw + 48px)); }
+/* Phones: the field above puts a fold every 26vw — only ~100px on a 390px screen, so the
+   strips crowd into each other and the paper reads busy. Below 640 the seven strips
+   become one even chain at a 38vw pitch instead (the desktop field is untouched): folds
+   at 12vw, 50vw and 88vw, i.e. three folds across the width with equal margins, and the
+   chain runs three pitches past both edges so the top-right and bottom-left corners stay
+   covered. The +21px is the strip's own horizontal inset at 240px wide
+   (left + W/2 − (W/2)/cos 32°), which lands the visible fold exactly on the line. */
+@media (max-width: 639px) {
+  .hero-fold-bg__band--1 { left: calc(-102vw + 21px); }
+  .hero-fold-bg__band--2 { left: calc(-64vw + 21px); }
+  .hero-fold-bg__band--3 { left: calc(-26vw + 21px); }
+  .hero-fold-bg__band--4 { left: calc(12vw + 21px); }
+  .hero-fold-bg__band--5 { left: calc(50vw + 21px); }
+  .hero-fold-bg__band--6 { left: calc(88vw + 21px); }
+  .hero-fold-bg__band--7 { left: calc(126vw + 21px); }
+}
 .hero-centered-box {
   display: flex;
   flex-direction: column;
