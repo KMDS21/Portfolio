@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { nav, site } from '../data/site';
 
 type Theme = 'light' | 'dark';
@@ -122,29 +122,95 @@ export const Navbar = () => {
   );
 };
 
-const Home = () => (
-  <>
-    <Navbar />
+const Home = () => {
+  const heroRef = useRef<HTMLElement>(null);
 
-    <section className="hero hero--centered" data-enter aria-labelledby="hero-h">
-      <div className="hero-fold-bg" aria-hidden="true">
-        <span className="hero-fold-bg__band hero-fold-bg__band--1" />
-        <span className="hero-fold-bg__band hero-fold-bg__band--2" />
-        <span className="hero-fold-bg__band hero-fold-bg__band--3" />
-        <span className="hero-fold-bg__band hero-fold-bg__band--4" />
-        <span className="hero-fold-bg__band hero-fold-bg__band--5" />
-      </div>
-      <div className="wrap">
-        <div className="hero-text hero-centered-box">
-          <h1 id="hero-h" className="hero__signature">
-            <span className="hero__signature-text">{site.name}</span>
-            <span className="hero__signature-line" aria-hidden="true" />
-          </h1>
-          <p className="hero__lead">{site.tagline}</p>
+  /* The landing page's own depth cue: the pinned frame loses focus in step with the
+     scroll — sharp at the top of the page, soft by the time the next sheet has climbed
+     over it. --hero-p is the progress (0→1) and CSS maps it to blur; only the hero
+     reads it, so the rest of the page stays sharp.
+
+     The ramp finishes at 42% of the hero's height, not 100%: the sheet reaches the
+     hero's centre — where the name and lead sit — after roughly 40% of a viewport of
+     scroll, so a ramp tied to the whole viewport would reach full blur only after the
+     text had already been covered. At 42% the words go soft *while you can still see
+     them*, which is the point of the effect.
+
+     Skipped entirely under reduced motion or data-motion="off" — there CSS rests the
+     ground at one fixed soft blur and leaves the words crisp (see index.css). Same
+     rAF-throttled, passive-listener shape as the Academic rail. */
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    if (
+      typeof window.matchMedia === 'function' &&
+      (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        document.documentElement.dataset.motion === 'off')
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    let last = '';
+
+    const update = () => {
+      rafId = 0;
+      const span = hero.offsetHeight || window.innerHeight || 800;
+      // full blur once the sheet has climbed over the hero's middle
+      const raw = window.scrollY / Math.max(1, span * 0.42);
+      const clamped = Math.min(1, Math.max(0, raw));
+      // 20 steps: still reads as one continuous move, but the filter repaints at most
+      // 20 times instead of once per frame — a phone never rasterises the blur in the
+      // middle of a flick.
+      const next = (Math.round(clamped * 20) / 20).toFixed(2);
+      if (next === last) return;
+      last = next;
+      hero.style.setProperty('--hero-p', next);
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      hero.style.removeProperty('--hero-p');
+    };
+  }, []);
+
+  return (
+    <>
+      <Navbar />
+
+      {/* no data-enter here: the kit's own entrance would split this h1 into words and
+          animate them on top of the signature's write-on (index.css, sigWrite), which
+          read as the name arriving twice. The signature is the hero's one entrance. */}
+      <section ref={heroRef} className="hero hero--centered" aria-labelledby="hero-h">
+        <div className="hero-fold-bg" aria-hidden="true">
+          <span className="hero-fold-bg__band hero-fold-bg__band--1" />
+          <span className="hero-fold-bg__band hero-fold-bg__band--2" />
+          <span className="hero-fold-bg__band hero-fold-bg__band--3" />
+          <span className="hero-fold-bg__band hero-fold-bg__band--4" />
+          <span className="hero-fold-bg__band hero-fold-bg__band--5" />
         </div>
-      </div>
-    </section>
-  </>
-);
+        <div className="wrap">
+          <div className="hero-text hero-centered-box">
+            <h1 id="hero-h" className="hero__signature">
+              <span className="hero__signature-text">{site.name}</span>
+              <span className="hero__signature-line" aria-hidden="true" />
+            </h1>
+            <p className="hero__lead">{site.tagline}</p>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
 
 export default Home;
