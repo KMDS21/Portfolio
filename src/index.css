@@ -271,6 +271,18 @@ main > section.ground-inverse {
   --padt: 28px;
 }
 @media (max-width: 639px) {
+  /* system.css floors every non-hero section at 100lvh on a phone, and its selector
+     `main > :is(section, .section):not(.hero, .section--hero)` scores (0,2,1) — the
+     :is() picks up .section — which outranks the all-width `min-height: 0` above
+     ((0,1,2)). So that override never took below 640px, and a short section kept a
+     whole screen of dead air under its content: the Statement ended 535px above the
+     About heading while every other join sat at 56-108px. One notch more specific,
+     and the floor is gone here — every other section already runs taller than the
+     viewport, so only the Statement actually moves. */
+  main > section.section:not(.hero, .section--hero) {
+    height: auto;
+    min-height: 0;
+  }
   main > section:not(.hero, .section--hero) {
     --padt: 40px;
     --padb: 36px;
@@ -279,9 +291,13 @@ main > section.ground-inverse {
     --padt: 48px;
     --padb: 48px;
   }
+  /* #about's 88/96 above is an id rule (1,0,0) and would outrank the section default
+     (0,1,2) at every width — this override is what actually makes About join its
+     neighbours on the normal rhythm below 640px. Same numbers as the default, kept
+     explicit so the id rule is neutralised, not deleted. */
   #about {
-    --padt: 64px;
-    --padb: 72px;
+    --padt: 40px;
+    --padb: 36px;
   }
   #academic {
     --padb: 16px;
