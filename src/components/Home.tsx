@@ -198,6 +198,11 @@ const Home = () => {
           <span className="hero-fold-bg__band hero-fold-bg__band--3" />
           <span className="hero-fold-bg__band hero-fold-bg__band--4" />
           <span className="hero-fold-bg__band hero-fold-bg__band--5" />
+          {/* the two outer folds: only reach the screen at the top-right and bottom-left
+              corners, where the tilted field of the five above would otherwise stop short
+              (see index.css) */}
+          <span className="hero-fold-bg__band hero-fold-bg__band--6" />
+          <span className="hero-fold-bg__band hero-fold-bg__band--7" />
         </div>
         <div className="wrap">
           <div className="hero-text hero-centered-box">
