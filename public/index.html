@@ -109,9 +109,19 @@
     .pc-term .ln:nth-of-type(n+3) { display: none; }
   }
 
-  /* ---- the app frame (references/sections-library.md, app-frame): one window, two panes ---- */
+  /* ---- the app frame (references/sections-library.md, app-frame): one window, two panes ----
+     grid-template-rows sets the window's floor. The detail pane's content swings from ReadyCube
+     (115-char description, 3 chips) to Task Manager (341 chars, 8 chips) — measured 471px vs
+     370px of content at 1440, 596 vs 374 at 390 — so an auto row let the whole explorer (and
+     every section under it) jump ~100px on desktop and ~222px on a phone each time a row was
+     picked. The floors below are the tallest project's content at that breakpoint plus a little
+     air: every project now fills the same box. The max stays `auto`, so the row still grows past
+     its floor if a future description runs long — nothing is ever clipped, and .app__pane's
+     overflow:hidden never has anything to hide. The free space sits above the footer, which
+     justify-between pins to the bottom of the window like a status bar. */
   .app.ui {
     display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: minmax(512px, auto);
     margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border);
     border-radius: var(--u-r); box-shadow: var(--u-shadow);
   }
@@ -126,7 +136,9 @@
     .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
   }
   @media (max-width: 1023px) {
-    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    /* stacked: the capped list above, the detail window below with the same floor treatment
+       (467px was the tallest detail at 768; the row grows if a narrower width needs more) */
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(496px, auto); }
     .app > .app__pane--list { max-height: 252px; }
     .app > .app__pane--list::after { display: none; }
     .app .ui-win__side { display: none; }
@@ -134,7 +146,10 @@
     .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
   }
   @media (max-width: 639px) {
-    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    /* phone: the list is gone, so the one row is the detail window itself. 596px was the
+       tallest detail here (Task Manager) — the widest spread of the three, 222px, because the
+       description runs to nine lines and the chips to three rows at this width. */
+    .app.ui { grid-template-rows: minmax(620px, auto); }
     .app > .app__pane--list { display: none; }
     .app > .app__pane + .app__pane { border-top: 0; }
   }

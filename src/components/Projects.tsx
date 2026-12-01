@@ -105,8 +105,12 @@ const Projects = () => {
             </div>
           </div>
 
-          {/* Right pane: selected project detail window */}
-          <div className="app__pane">
+          {/* Right pane: selected project detail window.
+              app__pane--detail is the hook the app-frame CSS sizes: the explorer is one fixed
+              window per breakpoint, so a short description (ReadyCube, 115 chars) and a long one
+              (Task Manager, 341 chars + 8 stack chips) fill the same box and nothing below the
+              section moves when a row is picked. */}
+          <div className="app__pane app__pane--detail">
             <div className="ui-panel ui-win flex h-full flex-col justify-between p-6 md:p-8">
               <div>
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--u-line)] pb-4">
