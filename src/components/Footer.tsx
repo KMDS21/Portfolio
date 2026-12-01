@@ -19,7 +19,7 @@ const Footer = () => (
       <div className="grid gap-y-10 pb-10">
         <div className="span-5 flex flex-col gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="text-lg font-medium tracking-tight text-[var(--ink)]">
+            <span className="footer__signature">
               {site.name}
             </span>
           </div>

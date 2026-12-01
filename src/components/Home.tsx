@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import heroPortrait from '../images/hero-portrait.webp';
 import { nav, site } from '../data/site';
 
 type Theme = 'light' | 'dark';
@@ -127,102 +126,21 @@ const Home = () => (
   <>
     <Navbar />
 
-    <section className="hero hero--triptych" data-enter aria-labelledby="hero-h">
+    <section className="hero hero--centered" data-enter aria-labelledby="hero-h">
+      <div className="hero-fold-bg" aria-hidden="true">
+        <span className="hero-fold-bg__band hero-fold-bg__band--1" />
+        <span className="hero-fold-bg__band hero-fold-bg__band--2" />
+        <span className="hero-fold-bg__band hero-fold-bg__band--3" />
+        <span className="hero-fold-bg__band hero-fold-bg__band--4" />
+        <span className="hero-fold-bg__band hero-fold-bg__band--5" />
+      </div>
       <div className="wrap">
-        <div className="hero-text grid hero__grid">
-          <div className="span-3">
-            <p className="hero__kicker">
-              <span className="dot" aria-hidden="true" />
-              {site.role}
-            </p>
-            <h1 id="hero-h">{site.name}</h1>
-            <p className="hero__lead">{site.tagline}</p>
-            {/* the pair sits with the words it belongs to — under the name and the
-                description — rather than out at the right line of the grid */}
-            <div className="hero__cta">
-              <div className="btn-row">
-                <a className="btn btn--primary" href="#projects">
-                  View projects
-                  <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
-                    <path className="m-arrow__stem" d="M1 6h8" />
-                    <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
-                  </svg>
-                </a>
-                <a className="btn btn--secondary" href="#contact">
-                  Get in touch
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div
-            className="ly-collage span-6"
-            role="img"
-            aria-label="Engineering artifacts: TypeScript React code, portrait, GitHub Actions CI checks, and 6 shipped and active projects"
-          >
-            <div className="ly-collage__set is-on">
-              <div className="ly-piece pc-code" style={{ left: '4%', top: '6%', width: '54%' }}>
-                <span className="fname">src/routes/projects.ts</span>
-                <span className="ln">
-                  <span className="tag">export</span> <span className="tag">async</span>{' '}
-                  <span className="tag">function</span> verifyRelease() {'{'}
-                </span>
-                <span className="ln">
-                  &nbsp;&nbsp;<span className="tag">const</span> suite ={' '}
-                  <span className="str">'4-layer backend'</span>;
-                </span>
-                <span className="ln">
-                  &nbsp;&nbsp;<span className="tag">return</span> {'{'} stack:{' '}
-                  <span className="str">'React · Express · AWS'</span> {'}'};
-                </span>
-                <span className="ln dim">{'}'}</span>
-              </div>
-
-              <div
-                className="ly-piece"
-                style={{ left: '54%', top: '8%', width: '42%', height: '48%' }}
-              >
-                <img
-                  src={heroPortrait}
-                  alt={site.name}
-                  style={{ objectPosition: '50% 25%' }}
-                />
-              </div>
-
-              {/* the page's one timed loop (motion.md, Tech budget): a light runs along the
-                  deploy row's rule once a cycle. data-m-loop is what motion.css keys the
-                  cycle to and what motion.js pauses off screen, restarts on hover and gives
-                  its pause disc; the band that disc sits in is this card's padding-bottom. */}
-              <div
-                className="ly-piece pc-ci"
-                data-m-loop
-                style={{ left: '4%', top: '42%', width: '48%' }}
-              >
-                <span className="ttl">CI / CD Pipeline</span>
-                <div className="row">
-                  <span>TypeScript &amp; Lint</span>
-                  <span>Passed</span>
-                </div>
-                <div className="row">
-                  <span>API Integration (7)</span>
-                  <span>Passed</span>
-                </div>
-                <div className="row run">
-                  <span>AWS EC2 + PM2</span>
-                  <span>Live</span>
-                  <i className="row__pulse" aria-hidden="true" />
-                </div>
-              </div>
-
-              <div
-                className="ly-piece pc-stat"
-                style={{ left: '54%', top: '60%', width: '42%', height: '34%' }}
-              >
-                <b>06</b>
-                <span>Shipped &amp; active builds</span>
-              </div>
-            </div>
-          </div>
+        <div className="hero-text hero-centered-box">
+          <h1 id="hero-h" className="hero__signature">
+            <span className="hero__signature-text">{site.name}</span>
+            <span className="hero__signature-line" aria-hidden="true" />
+          </h1>
+          <p className="hero__lead">{site.tagline}</p>
         </div>
       </div>
     </section>
