@@ -23,13 +23,13 @@ const Footer = () => (
               {site.name}
             </span>
           </div>
-          <p className="m-0 max-w-[38ch] text-sm leading-relaxed text-[var(--muted)]">
+          <p className="f-muted m-0 max-w-[38ch] text-sm leading-relaxed text-[var(--muted)]">
             {site.role} at {site.company}. Building web platforms, internal tools and AI products.
           </p>
         </div>
 
         <div className="span-3">
-          <p className="mb-3 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+          <p className="f-label mb-3 font-mono text-xs uppercase tracking-wider">
             Navigation
           </p>
           <nav aria-label="Footer navigation">
@@ -46,10 +46,15 @@ const Footer = () => (
         </div>
 
         <div className="span-4 flex flex-col gap-3">
-          <p className="m-0 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+          <p className="f-label m-0 font-mono text-xs uppercase tracking-wider">
             Connect
           </p>
-          <a href={`mailto:${site.email}`} className="link text-sm font-medium text-[var(--ink)]">
+          {/* self-start: as a stretched flex item the link's resting hairline would run the
+              whole column instead of sitting under the address */}
+          <a
+            href={`mailto:${site.email}`}
+            className="link self-start text-sm font-medium text-[var(--ink)]"
+          >
             {site.email}
           </a>
           <div className="mt-1 flex items-center gap-3" aria-label="Social profiles">
@@ -77,7 +82,7 @@ const Footer = () => (
         </p>
         <a
           href="#top"
-          className="f-top rounded-full px-4 py-1.5 text-xs font-medium no-underline transition-colors"
+          className="f-top inline-flex items-center px-1 text-xs font-medium no-underline transition-colors"
         >
           Back to top ↑
         </a>

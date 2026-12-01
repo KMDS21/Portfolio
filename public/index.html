@@ -70,7 +70,13 @@
   .pc-code .dim { color: #8e8f92; }
 
   .ly-collage .pc-ci {
-    background: #ffffff; color: #0b0c0e; padding: 3cqw 3.2cqw;
+    background: #ffffff; color: #0b0c0e;
+    padding-top: 3cqw; padding-inline: 3.2cqw;
+    /* padding-bottom is the loop layer's band (motion.css, --m-safe): 48px while this card
+       loops, so the pause disc it adds has clear floor under the rows, and the card's own
+       3cqw where it does not loop. Reading the token here rather than writing the shorthand
+       is what keeps the page's own padding from out-ranking the layer's. */
+    padding-bottom: var(--m-safe, 3cqw);
     display: grid; gap: 1.4cqw; align-content: start;
     font: 400 max(12px, 1.75cqw)/1.35 var(--font-text);
   }

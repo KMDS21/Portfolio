@@ -189,7 +189,15 @@ const Home = () => (
                 />
               </div>
 
-              <div className="ly-piece pc-ci" style={{ left: '4%', top: '42%', width: '48%' }}>
+              {/* the page's one timed loop (motion.md, Tech budget): a light runs along the
+                  deploy row's rule once a cycle. data-m-loop is what motion.css keys the
+                  cycle to and what motion.js pauses off screen, restarts on hover and gives
+                  its pause disc; the band that disc sits in is this card's padding-bottom. */}
+              <div
+                className="ly-piece pc-ci"
+                data-m-loop
+                style={{ left: '4%', top: '42%', width: '48%' }}
+              >
                 <span className="ttl">CI / CD Pipeline</span>
                 <div className="row">
                   <span>TypeScript &amp; Lint</span>
@@ -202,6 +210,7 @@ const Home = () => (
                 <div className="row run">
                   <span>AWS EC2 + PM2</span>
                   <span>Live</span>
+                  <i className="row__pulse" aria-hidden="true" />
                 </div>
               </div>
 

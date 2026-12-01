@@ -43,20 +43,43 @@ main > [id] {
 }
 
 /* ---------------------------------------------------------------- footer — the accent band
-   The footer is the one place the page lets the accent out in volume: a ground washed
-   with it, the two column labels set in it, the links and social buttons carrying it,
-   and the legal row's rule and pill tinted to match. Every value is mixed from --accent
-   with color-mix rather than a hex, so the same four rules read correctly on the light
-   palette (#1f2de6) and the dark one (#4d6bff) with no second set of declarations, and
-   the ground tracks whichever theme is on. */
+   The footer is the one place the page lets the accent out in volume: a ground that
+   fades down out of the accent, the two column labels set in it, the links and social
+   buttons carrying it, and the legal row's rule and pill tinted to match. Every value
+   is mixed from --accent with color-mix rather than a hex, so the same rules read
+   correctly on the light palette (#1f2de6 over #eef0f3) and the dark one (#4d6bff over
+   #0b0c0e) with no second set of declarations, and the fade tracks whichever theme is
+   on. The base colour sits under the gradient as the fallback where a browser paints
+   no gradient image. */
 .footer {
-  background: color-mix(in oklab, var(--accent) 6%, var(--bg));
+  background-color: color-mix(in oklab, var(--accent) 6%, var(--bg));
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent) 14%, var(--bg)) 0%,
+    color-mix(in oklab, var(--accent) 6%, var(--bg)) 45%,
+    color-mix(in oklab, var(--accent) 2%, var(--bg)) 100%
+  );
+}
+/* the top stop is deep enough to drop the muted copy to 4.1:1 on the light palette,
+   so the one paragraph that sits in it takes an ink mixed a step darker. The legal
+   row's line is at the pale end of the fade and needs no correction. */
+.footer .f-muted {
+  color: color-mix(in oklab, var(--muted) 76%, var(--ink));
+}
+/* the two column labels are set in the accent, but the accent on its own reads 4.1:1
+   against the dark palette's wash — a fifth toward the ink lifts it past AA on both
+   themes and on either stop of the fade, without leaving the blue: it is a step of the
+   same hue, not a second colour. */
+.footer .f-label {
+  color: color-mix(in oklab, var(--accent) 80%, var(--ink));
 }
 .footer .f-social {
   border: 1px solid color-mix(in oklab, var(--accent) 38%, transparent);
   background: color-mix(in oklab, var(--accent) 10%, transparent);
-  /* the icon itself stays ink black — the tint under it carries the colour, and a
-     blue glyph on a blue wash read as one blob rather than as an icon */
+  /* the glyph follows the ink rather than the accent — the tint under it carries the
+     colour, and a blue glyph on a blue wash read as one blob rather than as an icon.
+     Black on the light palette as asked, and the same ink the dark palette sets, so it
+     never drops to invisible on the dark wash. */
   color: var(--ink);
 }
 .footer .f-social:hover {
@@ -64,13 +87,16 @@ main > [id] {
   background: var(--accent);
   color: var(--accent-ink);
 }
+/* back to top: a word in the legal row, not a button — no fill, no ring, no pill.
+   It keeps a 44px target because it sits outside running text. */
 .footer .f-top {
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
 }
 .footer .f-top:hover {
-  background: transparent;
+  background: none;
   color: var(--accent);
 }
 .footer .f-legal {
@@ -460,6 +486,58 @@ html[data-theme="dark"] .ly-collage .pc-ci .row {
 
 html[data-theme="dark"] .ly-collage .pc-ci .row.run span:last-child {
   color: #6b87ff;
+}
+
+/* ---------------------------------------------------------------- the hero's one timed loop
+   motion.md's tech budget gives a software page one timed loop, in the hero: this is it. A
+   light runs along the deploy row's rule once a cycle — one subject, transform and opacity
+   only, the card and the collage never move. The page writes the keyframes; motion.css owns
+   the timing. It sets --m-cycle and --m-still on [data-m-loop] and, on a phone and under
+   reduced motion, forces every animation inside to that cycle with a delay of -(--m-still x
+   --m-cycle) and pauses it — so the cycle has to hold its finished picture (no light on the
+   rule) from --m-still on, which is what the keyframes below do from 55%. That is the frame a
+   phone and a reduced-motion visitor see: an ordinary card with a plain rule. On a desktop
+   motion.css sets no duration, so the shorthand below carries --m-cycle itself. motion.js
+   adds the pause disc, pauses the loop when it scrolls off screen and restarts the cycle when
+   the pointer or keyboard focus enters the card. */
+.ly-collage .pc-ci { --pc-live: #1f2de6; }
+html[data-theme="dark"] .ly-collage .pc-ci { --pc-live: #6b87ff; }
+
+.pc-ci .row { position: relative; }
+
+.pc-ci .row__pulse {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--pc-live) 30%,
+    var(--pc-live) 70%,
+    transparent 100%
+  );
+  transform: translateX(-105%);
+  opacity: 0;
+  animation: pc-row-pulse var(--m-cycle, 3.2s) linear infinite;
+}
+
+@keyframes pc-row-pulse {
+  0%   { transform: translateX(-105%); opacity: 0; }
+  6%   { opacity: 1; }
+  46%  { transform: translateX(105%); opacity: 1; }
+  55%  { transform: translateX(105%); opacity: 0; }
+  100% { transform: translateX(105%); opacity: 0; }
+}
+
+/* motion.js only writes the pause disc above 640px (and never under reduced motion), and the
+   loop is held on its finished frame at or below 639px — so the 48px band the disc stands in
+   is dead space in the card there, and would push it past the collage below it. Sized back to
+   the card's own bottom padding: --m-safe is the layer's token, and index.html reads it for
+   this card's padding-bottom, so both the band and the floor move together. */
+@media (max-width: 639px) {
+  .ly-collage .pc-ci { --m-safe: 3cqw; }
 }
 
 @media (prefers-reduced-motion: reduce) {
