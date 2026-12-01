@@ -1,43 +1,200 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sand" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaveesha De Silva | Software Engineer Intern</title>
+<meta name="description" content="Software engineering undergraduate at the University of Kelaniya building web, mobile and cloud products. React, Node.js, AWS.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kaveesha De Silva | Software Engineer Intern">
+<meta property="og:description" content="Web, mobile and cloud products built with React, Node.js and AWS.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&family=Sacramento&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/dheereshag/coloured-icons@master/app/ci.min.css">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
+  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<!-- the UI fragments' own CSS, linked here so a fragment is drawn with scripts off or before they run -->
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/doc/fragment.css">
+<!-- the hero's entrance (references/motion.md): set before the first paint, after the stylesheets -->
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<!-- moments: the guard, then one preload for the core, its lib and each dealt moment -->
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<!-- the grounds' page tokens before the first paint (assets/backgrounds; plain, not deferred) -->
+<script src="assets/backgrounds/backgrounds.js"></script>
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
-  </head>
-  <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+<!-- page CSS: what sits inside a visual and the kit lacks -->
+<style>
+  /* ---- the hero collage: four pieces, sized in % of the collage, text in container units ---- */
+  .ly-collage { container-type: inline-size; }
+  .ly-collage .ly-piece { box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 22px 48px -22px rgb(0 0 0 / .4); }
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+  .ly-collage .pc-code {
+    background: #0b0c0e; color: #eef0f3; padding: 3cqw 3.2cqw;
+    display: grid; gap: 1.1cqw; align-content: start;
+    font: 400 max(12px, 1.7cqw)/1.55 var(--font-mono);
+  }
+  .pc-code .fname { color: #8e8f92; font-size: max(11px, 1.5cqw); }
+  .pc-code .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pc-code .tag { color: #8fa0ff; }
+  .pc-code .str { color: #7fd3a5; }
+  .pc-code .dim { color: #8e8f92; }
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
-  </body>
+  .ly-collage .pc-ci {
+    background: #ffffff; color: #0b0c0e;
+    padding-top: 3cqw; padding-inline: 3.2cqw;
+    /* padding-bottom is the loop layer's band (motion.css, --m-safe): 48px while this card
+       loops, so the pause disc it adds has clear floor under the rows, and the card's own
+       3cqw where it does not loop. Reading the token here rather than writing the shorthand
+       is what keeps the page's own padding from out-ranking the layer's. */
+    padding-bottom: var(--m-safe, 3cqw);
+    display: grid; gap: 1.4cqw; align-content: start;
+    font: 400 max(12px, 1.75cqw)/1.35 var(--font-text);
+  }
+  .pc-ci .ttl { font-weight: 600; font-size: max(13px, 2.1cqw); letter-spacing: -0.01em; }
+  .pc-ci .row { display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
+    padding-top: 1.4cqw; border-top: 1px solid #e2e5ea; font-size: max(12px, 1.7cqw); }
+  .pc-ci .row span:last-child { color: #1f8f4e; font-weight: 500; }
+  .pc-ci .row.run span:last-child { color: #1f2de6; }
+
+  .ly-collage .pc-stat {
+    background: #1f2de6; color: #ffffff; padding: 3.4cqw 3.2cqw;
+    display: grid; align-content: space-between;
+    font: 400 max(12px, 1.7cqw)/1.3 var(--font-text);
+  }
+  .pc-stat b { font: 500 max(34px, 9cqw)/0.95 var(--font-display); letter-spacing: -0.04em; display: block; }
+  .pc-stat span { font-size: max(12px, 1.7cqw); opacity: .88; }
+
+  .ly-collage .pc-term {
+    background: #17181a; color: #eef0f3; padding: 2.8cqw 3cqw;
+    display: grid; gap: 1cqw; align-content: center;
+    font: 400 max(12px, 1.6cqw)/1.5 var(--font-mono);
+  }
+  .pc-term .ok { color: #7fd3a5; }
+  .pc-term .mut { color: #8e8f92; }
+
+  /* a phone keeps two lines of each piece */
+  @media (max-width: 639px) {
+    .pc-code .ln:nth-of-type(n+4) { display: none; }
+    .pc-ci .row:nth-of-type(n+3) { display: none; }
+    .pc-term .ln:nth-of-type(n+3) { display: none; }
+  }
+
+  /* ---- the app frame (references/sections-library.md, app-frame): one window, two panes ----
+     grid-template-rows sets the window's floor. The detail pane's content swings from ReadyCube
+     (115-char description, 3 chips) to Task Manager (341 chars, 8 chips) — measured 471px vs
+     370px of content at 1440, 596 vs 374 at 390 — so an auto row let the whole explorer (and
+     every section under it) jump ~100px on desktop and ~222px on a phone each time a row was
+     picked. The floors below are the tallest project's content at that breakpoint plus a little
+     air: every project now fills the same box. The max stays `auto`, so the row still grows past
+     its floor if a future description runs long — nothing is ever clipped, and .app__pane's
+     overflow:hidden never has anything to hide. The free space sits above the footer, which
+     justify-between pins to the bottom of the window like a status bar. */
+  .app.ui {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: minmax(512px, auto);
+    margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border);
+    border-radius: var(--u-r); box-shadow: var(--u-shadow);
+  }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 64px;
+    background: linear-gradient(transparent, var(--u-bg)); pointer-events: none;
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  }
+  @media (max-width: 1023px) {
+    /* stacked: the capped list above, the detail window below with the same floor treatment
+       (467px was the tallest detail at 768; the row grows if a narrower width needs more) */
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(496px, auto); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    /* phone: the list is gone, so the one row is the detail window itself. 596px was the
+       tallest detail here (Task Manager) — the widest spread of the three, 222px, because the
+       description runs to nine lines and the chips to three rows at this width. */
+    .app.ui { grid-template-rows: minmax(620px, auto); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  /* ---- the leadership rail: three dated roles on one line ---- */
+  .rail { row-gap: var(--s-6); }
+  .rail > li { display: flex; flex-direction: column; gap: var(--s-4); }
+  .rail__bar { display: flex; align-items: center; gap: var(--s-3); }
+  .rail__bar::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
+  .rail__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .rail__dot.is-now { background: var(--accent); }
+  .rail li.is-now .rail__dot { background: var(--accent); }
+
+  /* ---- the skills groups ---- */
+  .skillset { display: grid; gap: var(--s-4); }
+  .skillset h3 { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em; }
+  .skillset ul { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; padding: 0; margin: 0; }
+  .skillset li {
+    font: 500 var(--t-small)/1 var(--font-mono); color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 12px;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<!-- the kit's scripts attach to the page's real DOM: load them once React has committed the page -->
+<script type="module">
+  (async () => {
+    const ready = () => { const r = document.getElementById('root'); return !!(r && r.firstElementChild); };
+    if (!ready()) {
+      await new Promise((resolve) => {
+        const r = document.getElementById('root');
+        const mo = new MutationObserver(() => { if (ready()) { mo.disconnect(); resolve(); } });
+        mo.observe(r, { childList: true });
+        setTimeout(() => { mo.disconnect(); resolve(); }, 8000);
+      });
+    }
+    const load = (p) => import(p).catch((e) => console.warn('kit script', p, e));
+    await load('./assets/system.js');
+    await load('./assets/motion/motion.js');
+    await load('./assets/layout/layout.js');
+    await load('./assets/moments/moments.js');
+    document.documentElement.classList.add('kit-ready');
+  })();
+</script>
+</body>
 </html>

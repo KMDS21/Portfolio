@@ -1,23 +1,838 @@
-@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* The kit's system.css owns the page's look; this file holds only what the kit
+   deliberately leaves to the page. No @tailwind base: preflight would reset the
+   kit's typography, spacing and controls after it. */
 
-.hero-bg {
-  background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+main > section[id],
+main > [id] {
+  scroll-margin-top: calc(var(--nav, 72px) + 16px);
 }
 
-.section-header {
+/* ---------------------------------------------------------------- the display frame
+   One column, one gutter, every screen width.
+   system.css already steps --gut at 24 / 48 / 80 (phone, tablet, desktop) and caps the
+   column at --container. This layer makes two guarantees on top of that, and it is
+   written so it always wins regardless of stylesheet order (html:root outranks the
+   kit's :root):
+     · floor — the gutter never drops below 24 / 48 / 80 at its breakpoint, on any
+       device down to 320px;
+     · cap   — past 1024px the gutter stops following the viewport upward. On a 1920
+       or 2560 display the column widens with the screen instead of sitting as a
+       narrow 1280 island with 320-640px of empty margin either side, while the
+       margin itself is held between 80px and 160px.
+   --pad (and with it the skip link, the inset grounds and the nav sheet) reads
+   --gut, so everything on the page stays on the same two lines. */
+@media (max-width: 639px) {
+  html:root { --gut: clamp(16px, 4vw, 24px); }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  html:root { --gut: clamp(28px, 4vw, 48px); }
+}
+@media (min-width: 1024px) {
+  html:root { --gut: clamp(40px, 3vw, 72px); --container: 100%; }
+}
+
+/* The column may grow, the line must not: every paragraph the page actually sets in
+   prose is already ch-capped; these keep the two places that are not from running the
+   full width of a large display. */
+#contact .link,
+.footer .link {
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- footer — the accent band
+   The footer is the one place the page lets the accent out in volume: a ground that
+   fades down out of the accent, the two column labels set in it, the links and social
+   buttons carrying it, and the legal row's rule and pill tinted to match. Every value
+   is mixed from --accent with color-mix rather than a hex, so the same rules read
+   correctly on the light palette (#1f2de6 over #eef0f3) and the dark one (#4d6bff over
+   #0b0c0e) with no second set of declarations, and the fade tracks whichever theme is
+   on. The base colour sits under the gradient as the fallback where a browser paints
+   no gradient image. */
+.footer {
+  background-color: color-mix(in oklab, var(--accent) 6%, var(--bg));
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent) 14%, var(--bg)) 0%,
+    color-mix(in oklab, var(--accent) 6%, var(--bg)) 45%,
+    color-mix(in oklab, var(--accent) 2%, var(--bg)) 100%
+  );
+}
+/* the top stop is deep enough to drop the muted copy to 4.1:1 on the light palette,
+   so the one paragraph that sits in it takes an ink mixed a step darker. The legal
+   row's line is at the pale end of the fade and needs no correction. */
+.footer .f-muted {
+  color: color-mix(in oklab, var(--muted) 76%, var(--ink));
+}
+/* the two column labels are set in the accent, but the accent on its own reads 4.1:1
+   against the dark palette's wash — a fifth toward the ink lifts it past AA on both
+   themes and on either stop of the fade, without leaving the blue: it is a step of the
+   same hue, not a second colour. */
+.footer .f-label {
+  color: color-mix(in oklab, var(--accent) 80%, var(--ink));
+}
+.footer .f-social {
+  border: 1px solid color-mix(in oklab, var(--accent) 38%, transparent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  /* the glyph follows the ink rather than the accent — the tint under it carries the
+     colour, and a blue glyph on a blue wash read as one blob rather than as an icon.
+     Black on the light palette as asked, and the same ink the dark palette sets, so it
+     never drops to invisible on the dark wash. */
+  color: var(--ink);
+}
+.footer .f-social:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* back to top: a word in the legal row, not a button — no fill, no ring, no pill.
+   It keeps a 44px target because it sits outside running text. */
+.footer .f-top {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.footer .f-top:hover {
+  background: none;
+  color: var(--accent);
+}
+.footer .f-legal {
+  border-top-color: color-mix(in oklab, var(--accent) 40%, var(--line));
+}
+
+/* iOS and Android zoom the viewport when a focused field is set under 16px; on a phone
+   the form's 14px fields would otherwise jump the page on every tap. */
+@media (max-width: 639px) {
+  #contact input,
+  #contact textarea {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- the bar on a narrow phone
+   system.css sizes the bar for a 390px screen: name + primary button + menu button. This
+   name is 17 characters, and with the theme switch it needs 365px of the 342px there, so
+   the button row was pushed past the right line — flush to the screen edge at 390 and off
+   it below ~430. The bar therefore sheds the theme switch below 440px and, under 360px, the
+   primary button too. Nothing is lost: the kit's sheet (assets/system.js) carries both in
+   its fixed bottom bar, and it opens from the same menu button. */
+@media (max-width: 439px) {
+  .nav__bar .nav-theme {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .nav__bar .btn--primary {
+    display: none;
+  }
+}
+/* that sheet's bottom bar holds the actions the bar has had to shed. The bar above it
+   still carries the theme switch from 440px up, so the sheet's copy is hidden there and
+   only shown below 440 — where it sits left of the CTA instead of stretching the full
+   width of the bar. */
+.nav.is-open .nav__actions > .theme-switch {
+  justify-self: start;
+}
+@media (min-width: 440px) {
+  .nav.is-open .nav__actions > .theme-switch {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- section heads
+   Every section head is a short display title with its supporting sentence as a muted
+   sub-line under it, rather than the sentence running on from the title across three or
+   four lines as one block of text. */
+.section-head p.section-head__sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+/* a head centred in its section (Skills): the box centres, the text centres with it */
+.section-head--mid {
+  margin-inline: auto;
+  text-align: center;
+  justify-items: center;
+}
+.section-head--mid p.section-head__sub {
+  max-width: 52ch;
+}
+
+/* the quote line: one sentence in the statement's voice under a section head — display
+   face, muted ink, one phrase lifted to the accent. Sized between the sub-line and the
+   statement itself so it reads as a pull-quote, not a second title. */
+.section-head p.section-quote {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight, 500);
+  font-size: clamp(20px, 0.7vw + 17px, 27px);
+  line-height: 1.32;
+  letter-spacing: var(--display-tracking);
+  text-wrap: balance;
+}
+.section-head p.section-quote strong {
+  color: var(--accent);
+  font-weight: inherit;
+}
+.section-head--mid p.section-quote {
+  max-width: 34ch;
+}
+
+/* the statement: the line set in the display face across the full measure of the
+   section — the whole column, edge to edge of the wrap — so it reads as the page's one
+   statement and not as a paragraph. The word-highlight moment keys off .mo-wh__text
+   (without it the finder takes the sr-only h2 above the line and the animation runs on
+   hidden text). */
+.statement__label {
+  margin: 0 0 var(--s-5);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.statement__text,
+.mo-wh__text.statement__text {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight, 500);
+  font-size: clamp(30px, 3.4vw, 68px);
+  line-height: 1.14;
+  letter-spacing: var(--display-tracking);
+  text-wrap: balance;
+}
+.statement__text strong {
+  color: var(--accent);
+  font-weight: inherit;
+}
+
+/* the statement sits centred in the page — the line, and every line of it, on the
+   section's own centre axis rather than hanging off the left edge. */
+.statement__text,
+.mo-wh__text.statement__text {
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- one section per screen is a floor, not a lid
+   system.css fixes every section to 100svh (or 100lvh on mobile / tablet), which leaves
+   huge blank vertical gaps around shorter sections like Statement, About, Skills and Contact.
+   Only the Hero keeps the full-viewport frame; every other section sizes naturally to its
+   content across ALL screen widths so scrolling feels continuous and usable. */
+main > section:not(.hero, .section--hero) {
+  height: auto;
+  min-height: 0;
+  --head-gap: clamp(24px, 2.5vw, 40px);
+}
+@media (min-width: 1280px) {
+  html footer.closing {
+    height: auto;
+    min-height: calc(var(--h, 1) * 100vh);
+    min-height: calc(var(--h, 1) * 100svh);
+  }
+}
+
+/* ---------------------------------------------------------------- section rhythm
+   Balanced vertical padding so consecutive light sections don't accumulate excessive dead air,
+   and inverse-ground bands (Experience, Skills) have symmetric top & bottom breathing room. */
+main > section:not(.hero, .section--hero) {
+  --padt: 56px;
+  --padb: 48px;
+}
+main > section.ground-inverse {
+  --padt: 64px;
+  --padb: 64px;
+}
+#about {
+  --padt: 88px;
+  --padb: 96px;
+}
+#about .grid {
+  column-gap: clamp(28px, 3vw, 48px);
+}
+#about .section-head {
+  margin-bottom: var(--s-5);
+}
+#academic {
+  --padb: 20px;
+}
+#projects {
+  --padt: 28px;
+}
+@media (max-width: 639px) {
+  main > section:not(.hero, .section--hero) {
+    --padt: 40px;
+    --padb: 36px;
+  }
+  main > section.ground-inverse {
+    --padt: 48px;
+    --padb: 48px;
+  }
+  #about {
+    --padt: 64px;
+    --padb: 72px;
+  }
+  #academic {
+    --padb: 16px;
+  }
+  #projects {
+    --padt: 20px;
+  }
+}
+
+/* the About bio runs justified: with the measure cap gone the paragraphs fill the
+   span-6, so both edges sit on their column lines and the block meets the collage
+   on an even seam instead of a ragged one. */
+.about-bio {
+  text-align: justify;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- About — compact height matched to images
+    On desktop (>= 1024px), the grid keeps a compact height that fits the bio naturally
+    and the collage (.about-side -> .about-college) fills that exact height so words
+    and images start and end together without stretching the section. The floor sits
+    below the tightened bio's own height, so it only catches a short viewport — the
+    text, not the clamp, is what the section is measured by. */
+@media (min-width: 1024px) {
+  #about .grid {
+    min-height: clamp(200px, 24vh, 260px);
+    align-items: stretch;
+  }
+  /* scoped to the copy column: the collage is a .span-6 now too, and centring it
+     would undo .about-side's own stretch and collapse the absolutely-filled box */
+  #about .grid > .about-copy {
+    align-self: center;
+    justify-content: center;
+    gap: var(--s-3, 12px);
+  }
+}
+
+/* the description runs the full width of the name's column. layout.css caps the
+   triptych lead at 30ch, which set it narrower than the headline above it — the
+   two now start and end on the same two lines. */
+.hero--triptych .hero__lead {
+  max-width: none;
+}
+
+/* ---------------------------------------------------------------- the hero pair
+    The button row moved out of the grid's right line and under the name + description,
+    so it no longer inherits the triptych's right-align. It keeps a clear breath under
+    the description (--s-4 the lead itself carries, then a full step of its own) so the
+    pair reads as the next line of the headline block, not as a caption glued to it. */
+.hero-text .hero__cta {
+  justify-content: flex-start;
+  margin-top: var(--s-7, 40px);
+}
+.hero-text .hero__lead + .hero__cta,
+.hero-text .hero__lead ~ .hero__cta {
+  margin-top: clamp(28px, 3vw, 44px);
+}
+
+/* ---------------------------------------------------------------- the hero collage, right line
+    The action pair moved under the headline, so the columns it gave up at the right
+    line stayed empty: the kit kept the collage on start-4 span-6, two columns short
+    of the edge (and start-4 also matched Tailwind's start-4 inset utility, which
+    slid it a further 16px). From 1280 the collage takes span-7 on start-6 and runs
+    flush to the grid's right edge. 1024-1279 already has that arrangement from
+    layout.css; below 1024 the hero stacks and the columns do not apply. */
+/* ---------------------------------------------------------------- centered hero + animated signature */
+main > section.hero.hero--centered {
+  position: relative;
+  overflow: hidden;
+  padding: var(--nav, 72px) 0 0;
+  min-height: 100svh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+main > section.hero.hero--centered > .wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 0;
+  margin-block: auto;
+}
+.hero-fold-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  --fold-a: #f7f8fa;
+  --fold-b: #eef0f3;
+  --fold-c: #e5e8ee;
+  --fold-shadow: rgb(11 12 14 / 0.055);
+  --fold-edge: rgb(255 255 255 / 0.72);
+}
+html[data-theme="dark"] .hero-fold-bg {
+  --fold-a: #14171d;
+  --fold-b: #0e1014;
+  --fold-c: #0b0c0e;
+  --fold-shadow: rgb(0 0 0 / 0.52);
+  --fold-edge: rgb(255 255 255 / 0.035);
+}
+.hero-fold-bg__band {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  width: 34vw;
+  min-width: 240px;
+  background: linear-gradient(105deg, var(--fold-a) 0%, var(--fold-b) 58%, var(--fold-c) 100%);
+  box-shadow:
+    -18px 0 42px var(--fold-shadow),
+    inset 1px 0 0 var(--fold-edge);
+  transform: rotate(-32deg);
+}
+.hero-fold-bg__band--1 { left: -14vw; }
+.hero-fold-bg__band--2 { left: 12vw; }
+.hero-fold-bg__band--3 { left: 38vw; }
+.hero-fold-bg__band--4 { left: 64vw; }
+.hero-fold-bg__band--5 { left: 88vw; }
+.hero-centered-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 780px;
+  margin-inline: auto;
+  padding-block: var(--s-6, 32px);
+}
+.hero--centered .hero__lead {
+  max-width: 54ch;
+  margin-inline: auto;
+  margin-top: var(--s-5, 24px);
+}
+.hero__signature {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-family: "Sacramento", var(--font-display), cursive;
+  font-weight: 400;
+  font-size: clamp(42px, 9vw, 102px);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.hero__signature-text {
+  display: inline-block;
+  padding-inline: 0.08em;
+}
+.hero__signature-line {
+  display: block;
+  width: 78%;
+  height: 2.5px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 25%, var(--accent) 75%, transparent 100%);
+  transform-origin: left center;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .hero__signature-text {
+    animation: sigWrite 1.15s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  html:not([data-motion="off"]) .hero__signature-line {
+    animation: sigUnderline 0.9s cubic-bezier(.22, 1, .36, 1) 0.35s both;
+  }
+}
+@keyframes sigWrite {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.25;
+    transform: translateY(6px);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes sigUnderline {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.85;
+  }
+}
+
+/* Keep "Kaveesha De Silva" on a single line across every screen size (320px phone to 4K) */
+.nav__logo,
+.footer__signature {
+  white-space: nowrap;
+}
+.footer__signature {
+  font-family: "Sacramento", var(--font-display), cursive;
+  font-weight: 400;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- about-collage — engineering cards in About */
+.about-collage {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  min-height: 260px;
+  min-height: 290px;
+}
+@media (min-width: 1024px) {
+  #about .grid {
+    min-height: clamp(340px, 40vh, 430px);
+    align-items: stretch;
+  }
+  .about-side {
+    position: relative;
+    align-self: stretch;
+    grid-column: 7 / span 6;
+    min-height: 310px;
+    min-height: 360px;
+  }
+  .about-collage {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+}
+
+/* Dark mode overrides for kit palette & UI frame tokens */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --p-bg: #0b0c0e;
+  --p-surface: #14161a;
+  --p-ink: #eef0f3;
+  --p-muted: #98a0ad;
+  --p-accent: #4d6bff;
+  --p-accent-ink: #ffffff;
+  --p-action: #4d6bff;
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #14161a;
+  --p-inv-surface: #1d2026;
+  --p-inv-ink: #eef0f3;
+  --p-inv-muted: #98a0ad;
+
+  --bg: var(--p-bg);
+  --surface: var(--p-surface);
+  --ink: var(--p-ink);
+  --muted: var(--p-muted);
+  --accent: var(--p-accent);
+  --accent-ink: var(--p-accent-ink);
+  --action: var(--p-action);
+  --action-ink: var(--p-action-ink);
+  --line: rgb(238 240 243 / 0.12);
+
+  --u-bg: #121418;
+  --u-surface: #1a1d24;
+  --u-ink: #eef0f3;
+  --u-muted: #98a0ad;
+  --u-line: rgb(238 240 243 / 0.11);
+  --u-border: rgb(238 240 243 / 0.14);
+}
+
+html[data-theme="dark"] body {
+  background: var(--p-bg);
+  color: var(--p-ink);
+}
+
+html[data-theme="dark"] .ly-collage .pc-ci {
+  background: #14161a;
+  color: #eef0f3;
+  border: 1px solid rgb(238 240 243 / 0.12);
+}
+
+html[data-theme="dark"] .ly-collage .pc-ci .row {
+  border-top-color: rgb(238 240 243 / 0.12);
+}
+
+html[data-theme="dark"] .ly-collage .pc-ci .row.run span:last-child {
+  color: #6b87ff;
+}
+
+/* ---------------------------------------------------------------- the hero's one timed loop
+   motion.md's tech budget gives a software page one timed loop, in the hero: this is it. A
+   light runs along the deploy row's rule once a cycle — one subject, transform and opacity
+   only, the card and the collage never move. The page writes the keyframes; motion.css owns
+   the timing. It sets --m-cycle and --m-still on [data-m-loop] and, on a phone and under
+   reduced motion, forces every animation inside to that cycle with a delay of -(--m-still x
+   --m-cycle) and pauses it — so the cycle has to hold its finished picture (no light on the
+   rule) from --m-still on, which is what the keyframes below do from 55%. That is the frame a
+   phone and a reduced-motion visitor see: an ordinary card with a plain rule. On a desktop
+   motion.css sets no duration, so the shorthand below carries --m-cycle itself. motion.js
+   adds the pause disc, pauses the loop when it scrolls off screen and restarts the cycle when
+   the pointer or keyboard focus enters the card. */
+.ly-collage .pc-ci { --pc-live: #1f2de6; }
+html[data-theme="dark"] .ly-collage .pc-ci { --pc-live: #6b87ff; }
+
+.pc-ci .row { position: relative; }
+
+.pc-ci .row__pulse {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--pc-live) 30%,
+    var(--pc-live) 70%,
+    transparent 100%
+  );
+  transform: translateX(-105%);
+  opacity: 0;
+  animation: pc-row-pulse var(--m-cycle, 3.2s) linear infinite;
+}
+
+@keyframes pc-row-pulse {
+  0%   { transform: translateX(-105%); opacity: 0; }
+  6%   { opacity: 1; }
+  46%  { transform: translateX(105%); opacity: 1; }
+  55%  { transform: translateX(105%); opacity: 0; }
+  100% { transform: translateX(105%); opacity: 0; }
+}
+
+/* motion.js only writes the pause disc above 640px (and never under reduced motion), and the
+   loop is held on its finished frame at or below 639px — so the 48px band the disc stands in
+   is dead space in the card there, and would push it past the collage below it. Sized back to
+   the card's own bottom padding: --m-safe is the layer's token, and index.html reads it for
+   this card's padding-bottom, so both the band and the floor move together. */
+@media (max-width: 639px) {
+  .ly-collage .pc-ci { --m-safe: 3cqw; }
+}
+.ly-collage .pc-ci {
+  --m-safe: 3cqw;
+}
+.ly-collage .loop-pause {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- experience career path
+   Vertical timeline rail for position hierarchy: draws downward when the section enters
+   the viewport, with a glowing node on active/current roles. */
+.exp-path__rail {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 4px;
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.exp-path__dot {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  border: 2px solid var(--bg);
+  z-index: 1;
+}
+.exp-path__dot.is-now {
+  background: #4d6bff;
+  box-shadow: 0 0 0 4px rgb(77 107 255 / 0.22);
+}
+.exp-path__line {
+  width: 2px;
+  flex: 1 1 auto;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    #4d6bff 0%,
+    color-mix(in oklab, var(--ink) 28%, transparent) 65%,
+    transparent 100%
+  );
+  transform-origin: top center;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .exp-path__dot.is-now::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1.5px solid #4d6bff;
+    animation: expNodePulse 2.4s cubic-bezier(.22, 1, .36, 1) infinite;
+  }
+
+  html.has-reveal:not([data-motion="off"]) #experience .exp-path__dot {
+    transform: scale(0.35);
+    opacity: 0;
+    transition:
+      transform 420ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)) 80ms,
+      opacity 420ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)) 80ms;
+  }
+  html.has-reveal:not([data-motion="off"]) #experience .exp-path__line {
+    transform: scaleY(0);
+    transition: transform 760ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)) 180ms;
+  }
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .exp-path__dot {
+    transform: scale(1);
+    opacity: 1;
+  }
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .exp-path__line {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes expNodePulse {
+  0% { transform: scale(0.85); opacity: 0.85; }
+  70%, 100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- ITSA leadership scroll-scrubbed rail line
+   Draws the rail line slowly right-to-left (Digital Media -> Vice President -> President)
+   in direct sync with scroll progress (--rail-p: 0..1), without highlighting position text. */
+.rail--stages {
+  --rail-p: 1;
+}
+.rail--stages .rail__stage:nth-child(3) {
+  --seg-p: clamp(0, calc(var(--rail-p, 1) * 3), 1);
+}
+.rail--stages .rail__stage:nth-child(2) {
+  --seg-p: clamp(0, calc((var(--rail-p, 1) - 0.3333) * 3), 1);
+}
+.rail--stages .rail__stage:nth-child(1) {
+  --seg-p: clamp(0, calc((var(--rail-p, 1) - 0.6666) * 3), 1);
+}
+.rail--stages .rail__bar {
   position: relative;
 }
+.rail--stages .rail__bar::after {
+  background: var(--accent);
+  height: 2px;
+  border-radius: 999px;
+  transform-origin: right center;
+  transform: scaleX(var(--seg-p, 1));
+  transition: transform 90ms linear;
+}
+.rail--stages .rail__dot {
+  transform: scale(calc(0.85 + 0.25 * var(--seg-p, 1)));
+  transition: transform 90ms linear;
+}
 
-.section-header:after {
-  content: '';
-  position: absolute;
-  width: 60px;
-  height: 3px;
-  background: #3b82f6;
-  bottom: -8px;
-  left: 0;
+/* ---------------------------------------------------------------- section scroll reveals
+   Staggered, GPU-composited entrances (opacity + translateY) aligned with the kit's
+   --m-ease-enter curve. Only active when .has-reveal is set by App.tsx and motion is on,
+   so static/test renders and reduced-motion users always see full opacity. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.has-reveal:not([data-motion="off"]) main > section:not(.hero, [data-moment="word-highlight"]) .section-head,
+  html.has-reveal:not([data-motion="off"]) main > section:not(.hero) .about-bio,
+  html.has-reveal:not([data-motion="off"]) main > section:not(.hero) .about-college__cell,
+  html.has-reveal:not([data-motion="off"]) #experience .span-4,
+  html.has-reveal:not([data-motion="off"]) #experience .span-7 li,
+  html.has-reveal:not([data-motion="off"]) #academic .flex.flex-col > div,
+  html.has-reveal:not([data-motion="off"]) #academic .rail > li,
+  html.has-reveal:not([data-motion="off"]) #academic .frame--photo,
+  html.has-reveal:not([data-motion="off"]) #projects .app.ui,
+  html.has-reveal:not([data-motion="off"]) #skills ul > li,
+  html.has-reveal:not([data-motion="off"]) #contact .span-5 > div,
+  html.has-reveal:not([data-motion="off"]) #contact .span-6,
+  html.has-reveal:not([data-motion="off"]) footer.footer .wrap > div {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 580ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1)),
+      transform 580ms var(--m-ease-enter, cubic-bezier(.22, 1, .36, 1));
+    will-change: opacity, transform;
+  }
+
+  html.has-reveal:not([data-motion="off"]) main > section.is-revealed .section-head,
+  html.has-reveal:not([data-motion="off"]) main > section.is-revealed .about-bio,
+  html.has-reveal:not([data-motion="off"]) main > section.is-revealed .about-college__cell,
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-4,
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li,
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .flex.flex-col > div,
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .rail > li,
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo,
+  html.has-reveal:not([data-motion="off"]) #projects.is-revealed .app.ui,
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li,
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div,
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-6,
+  html.has-reveal:not([data-motion="off"]) footer.footer.is-revealed .wrap > div {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Stagger delays so headings lead, followed by text, items, and media */
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-bio:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-4,
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .flex.flex-col > div:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #projects.is-revealed .app.ui,
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div:nth-child(1) { transition-delay: 80ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-bio:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .flex.flex-col > div:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-6 { transition-delay: 140ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-bio:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) footer.footer.is-revealed .wrap > div:nth-child(2) { transition-delay: 200ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .rail > li:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(1),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(1) { transition-delay: 90ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .rail > li:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(2),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(2) { transition-delay: 140ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .rail > li:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(3),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(3) { transition-delay: 190ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(4),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(4),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(4),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(4) { transition-delay: 240ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(5),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(5),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(5),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(5) { transition-delay: 290ms; }
+
+  html.has-reveal:not([data-motion="off"]) .is-revealed .about-college__cell:nth-child(6),
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(6),
+  html.has-reveal:not([data-motion="off"]) #academic.is-revealed .frame--photo:nth-child(6),
+  html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li:nth-child(n+6) { transition-delay: 340ms; }
+
+  html.has-reveal:not([data-motion="off"]) #experience.is-revealed .span-7 li:nth-child(7) { transition-delay: 390ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
