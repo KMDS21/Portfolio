@@ -831,7 +831,9 @@ html[data-theme="dark"] .ly-collage .pc-ci { --pc-live: #6b87ff; }
 /* ---------------------------------------------------------------- section scroll reveals
    Staggered, GPU-composited entrances (opacity + translateY) aligned with the kit's
    --m-ease-enter curve. Only active when .has-reveal is set by App.tsx and motion is on,
-   so static/test renders and reduced-motion users always see full opacity. */
+   so static/test renders and reduced-motion users always see full opacity.
+   The footer's legal row (copyright, the December snow pause, Back to top) is left out:
+   a control must never wait on a scroll reveal to become visible. */
 @media screen and (prefers-reduced-motion: no-preference) {
   html.has-reveal:not([data-motion="off"]) main > section:not(.hero, [data-moment="word-highlight"]) .section-head,
   html.has-reveal:not([data-motion="off"]) main > section:not(.hero) .about-bio,
@@ -845,7 +847,7 @@ html[data-theme="dark"] .ly-collage .pc-ci { --pc-live: #6b87ff; }
   html.has-reveal:not([data-motion="off"]) #skills ul > li,
   html.has-reveal:not([data-motion="off"]) #contact .span-5 > div,
   html.has-reveal:not([data-motion="off"]) #contact .span-6,
-  html.has-reveal:not([data-motion="off"]) footer.footer .wrap > div {
+  html.has-reveal:not([data-motion="off"]) footer.footer .wrap > div:not(.f-legal) {
     opacity: 0;
     transform: translateY(20px);
     transition:
@@ -866,7 +868,7 @@ html[data-theme="dark"] .ly-collage .pc-ci { --pc-live: #6b87ff; }
   html.has-reveal:not([data-motion="off"]) #skills.is-revealed ul > li,
   html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-5 > div,
   html.has-reveal:not([data-motion="off"]) #contact.is-revealed .span-6,
-  html.has-reveal:not([data-motion="off"]) footer.footer.is-revealed .wrap > div {
+  html.has-reveal:not([data-motion="off"]) footer.footer.is-revealed .wrap > div:not(.f-legal) {
     opacity: 1;
     transform: none;
   }
@@ -927,4 +929,76 @@ html[data-theme="dark"] .ly-collage .pc-ci { --pc-live: #6b87ff; }
   html {
     scroll-behavior: auto;
   }
+}
+
+/* ---------------------------------------------------------------- December snow (1-31 Dec)
+   One fixed, non-interactive layer mounted outside <main>, so it can never shift a section,
+   open a gap or add a reflow: each flake moves by transform only. src/snow.ts decides the
+   season and removes the layer from the DOM entirely outside December; reduced motion and
+   motion off hide it in CSS. The footer's "Snow off" word is the pause for the loop. */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* under the nav (50), so flakes never cross the bar */
+  overflow: hidden;
+  pointer-events: none;
+  --snow-ink: color-mix(in oklab, var(--accent) 58%, #fff);
+}
+html[data-theme="dark"] .snow {
+  --snow-ink: color-mix(in oklab, #fff 82%, var(--accent));
+}
+.snow__flake {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background: var(--snow-ink);
+  opacity: var(--snow-a, 0.5);
+  animation-name: snow-fall, snow-flicker;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  transform: translate3d(0, -12vh, 0);
+}
+/* the mid and near layers: blurred, so the three sizes read as depth, not three effects */
+.snow__flake--md {
+  filter: blur(var(--snow-blur, 1px));
+}
+.snow__flake--lg {
+  filter: blur(var(--snow-blur, 2px));
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fff 0%,
+    var(--snow-ink) 58%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px color-mix(in oklab, var(--snow-ink) 40%, transparent);
+}
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  50% { transform: translate3d(calc(var(--snow-drift, 0px) * 0.55), 50vh, 0) rotate(170deg); }
+  100% { transform: translate3d(var(--snow-drift, 0px), 112vh, 0) rotate(340deg); }
+}
+@keyframes snow-flicker {
+  0%, 100% { opacity: calc(var(--snow-a, 0.5) * 0.45); }
+  50% { opacity: var(--snow-a, 0.5); }
+}
+/* a lighter phone field: drop two thirds of the fine flakes */
+@media (max-width: 639px) {
+  .snow__flake--sm:nth-child(3n) {
+    display: none;
+  }
+}
+html[data-snow="off"] .snow,
+html[data-motion="off"] .snow {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}
+/* the pause is a word in the legal row, like Back to top — not a button */
+.footer .f-snow {
+  font-family: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
 }

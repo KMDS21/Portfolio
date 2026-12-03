@@ -8,6 +8,7 @@ import Projects from './components/Projects';
 import Skills from './components/Skills';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import { Snowfall } from './components/Snowfall';
 
 function App() {
   useEffect(() => {
@@ -65,6 +66,7 @@ function App() {
         <Contact />
       </main>
       <Footer />
+      <Snowfall />
     </div>
   );
 }
