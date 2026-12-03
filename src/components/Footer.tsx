@@ -1,4 +1,5 @@
 import { nav, site } from '../data/site';
+import { SnowToggle } from './Snowfall';
 
 type SocialLink = {
   label: string;
@@ -94,12 +95,15 @@ const Footer = () => (
         <p className="m-0 text-sm text-[var(--muted)]">
           © 2026 {site.name}.
         </p>
-        <a
-          href="#top"
-          className="f-top inline-flex items-center px-1 text-xs font-medium no-underline transition-colors"
-        >
-          Back to top ↑
-        </a>
+        <div className="flex items-center gap-5">
+          <SnowToggle />
+          <a
+            href="#top"
+            className="f-top inline-flex items-center px-1 text-xs font-medium no-underline transition-colors"
+          >
+            Back to top ↑
+          </a>
+        </div>
       </div>
     </div>
   </footer>
