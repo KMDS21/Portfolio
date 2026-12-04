@@ -3,8 +3,8 @@ import { applySnowPref, isChristmasSeason, readSnowPref, SNOW_EVENT } from '../s
 
 type Kind = 'dot' | 'glyph';
 
-/* the three snowflake glyphs mixed into the field */
-const GLYPHS = ['❄', '❅', '❆'];
+/* the two snowflake glyphs mixed into the field */
+const GLYPHS = ['❄', '❆'];
 
 type Flake = {
   x: number;
@@ -41,9 +41,9 @@ const mulberry32 = (seed: number) => () => {
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-/* Fine dots in their own range of sizes plus ❄ / ❅ / ❆ flakes: no balls, no glow, solid
-   and crisp. Counts scale with the layer's area so a short footer or a phone gets a
-   lighter field than a full landing section. */
+/* Fine dots in their own range of sizes plus ❄ / ❆ flakes: no balls, no glow, solid and
+   crisp. Counts scale with the layer's area so a short footer or a phone gets a lighter
+   field than a full landing section. */
 const buildFlakes = (w: number, h: number, rnd: () => number): Flake[] => {
   const k = clamp(Math.sqrt((w * h) / (1440 * 900)), 0.45, 1);
   const out: Flake[] = [];
