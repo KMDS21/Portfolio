@@ -4,6 +4,13 @@
 // learn more: https://github.com/testing-library/jest-dom
 import '@testing-library/jest-dom';
 
+// jsdom has no 2D canvas: getContext() returns null and logs a "Not implemented" error on
+// every call. Stub it once so components that draw (the December snow) stay quiet.
+if (typeof HTMLCanvasElement !== 'undefined') {
+  (HTMLCanvasElement.prototype as unknown as { getContext: () => null }).getContext = () =>
+    null;
+}
+
 // jsdom does not implement IntersectionObserver, which framer-motion's
 // `whileInView` uses. Provide a minimal stub so components can render.
 if (!('IntersectionObserver' in globalThis)) {

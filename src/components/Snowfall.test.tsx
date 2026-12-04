@@ -9,55 +9,83 @@ jest.mock('../snow', () => ({
 
 const season = isChristmasSeason as jest.Mock;
 
+/* jsdom has no 2D canvas; a no-op context is enough for the mount path. */
+const drawStub = {
+  clearRect: () => undefined,
+  beginPath: () => undefined,
+  arc: () => undefined,
+  fill: () => undefined,
+  save: () => undefined,
+  restore: () => undefined,
+  translate: () => undefined,
+  rotate: () => undefined,
+  drawImage: () => undefined,
+  setTransform: () => undefined,
+  fillText: () => undefined,
+  fillStyle: '',
+  globalAlpha: 1,
+  textAlign: 'center',
+  textBaseline: 'middle',
+  font: '',
+} as unknown as CanvasRenderingContext2D;
+
 beforeEach(() => {
   season.mockReturnValue(true);
   window.localStorage.clear();
   document.documentElement.removeAttribute('data-snow');
+  (
+    HTMLCanvasElement.prototype as unknown as { getContext: () => CanvasRenderingContext2D }
+  ).getContext = () => drawStub;
+
+  document.body.innerHTML = `
+    <main>
+      <section class="hero" id="hero"><div class="wrap">Hero</div></section>
+      <section class="section" id="about"><div class="wrap">About</div></section>
+    </main>
+    <footer class="footer"><div class="wrap">Footer</div></footer>`;
 });
 
-it('snows in December: a quiet fixed layer of flakes', () => {
-  const { container } = render(<Snowfall />);
+it('snows in December: one layer per section, behind the content', () => {
+  render(<Snowfall />);
 
-  const layer = container.querySelector('.snow');
-  expect(layer).not.toBeNull();
-  expect(layer).toHaveAttribute('aria-hidden', 'true');
-  // a mixed field: 64 fine flakes + 12 mid balls + 8 large near balls
-  expect(container.querySelectorAll('.snow__flake')).toHaveLength(84);
-  expect(container.querySelectorAll('.snow__flake--lg')).toHaveLength(8);
-  expect(container.querySelectorAll('.snow__flake--md')).toHaveLength(12);
+  const layers = document.querySelectorAll('canvas.snow');
+  expect(layers).toHaveLength(3);
+  layers.forEach((layer) => expect(layer).toHaveAttribute('aria-hidden', 'true'));
+  // the hero's fold background sits at z-index 0, so its layer takes the hero modifier
+  expect(document.querySelector('#hero > .snow')?.classList.contains('snow--hero')).toBe(true);
 });
 
 it('renders nothing outside December', () => {
   season.mockReturnValue(false);
-  const { container } = render(<Snowfall />);
+  render(<Snowfall />);
 
-  expect(container.querySelector('.snow')).toBeNull();
+  expect(document.querySelector('canvas.snow')).toBeNull();
   expect(screen.queryByRole('button')).toBeNull(); // the pause hides with the effect
 });
 
 it('can be turned off and back on again', () => {
-  const { container } = render(
+  render(
     <>
       <Snowfall />
       <SnowToggle />
     </>
   );
 
-  expect(container.querySelectorAll('.snow__flake')).toHaveLength(84);
+  expect(document.querySelectorAll('canvas.snow')).toHaveLength(3);
 
   fireEvent.click(screen.getByRole('button', { name: /turn off the snow animation/i }));
   expect(window.localStorage.getItem('portfolio-snow')).toBe('off');
-  expect(container.querySelector('.snow')).toBeNull();
+  expect(document.querySelector('canvas.snow')).toBeNull();
   expect(document.documentElement.getAttribute('data-snow')).toBe('off');
 
   fireEvent.click(screen.getByRole('button', { name: /turn on the snow animation/i }));
   expect(window.localStorage.getItem('portfolio-snow')).toBe('on');
-  expect(container.querySelectorAll('.snow__flake')).toHaveLength(84);
+  expect(document.querySelectorAll('canvas.snow')).toHaveLength(3);
 });
 
 it('stays off across a reload once the visitor has chosen', () => {
   window.localStorage.setItem('portfolio-snow', 'off');
-  const { container } = render(<Snowfall />);
+  render(<Snowfall />);
 
-  expect(container.querySelector('.snow')).toBeNull();
+  expect(document.querySelector('canvas.snow')).toBeNull();
 });
