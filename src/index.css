@@ -932,60 +932,31 @@ html[data-theme="dark"] .ly-collage .pc-ci { --pc-live: #6b87ff; }
 }
 
 /* ---------------------------------------------------------------- December snow (1-31 Dec)
-   One fixed, non-interactive layer mounted outside <main>, so it can never shift a section,
-   open a gap or add a reflow: each flake moves by transform only. src/snow.ts decides the
-   season and removes the layer from the DOM entirely outside December; reduced motion and
-   motion off hide it in CSS. The footer's "Snow off" word is the pause for the loop. */
+   One canvas per section, appended by Snowfall.tsx and absolutely filling its section.
+   The negative z-index puts the layer above the section's own ground but below every
+   piece of its content, so the field reads as weather behind the page instead of a
+   sticker over cards and words. The hero paints its fold background at z-index 0, so
+   its layer sits at 0 as well and stays under the raised content. Nothing here touches
+   layout — the canvas is out of flow and cannot open a gap or add a reflow.
+   src/snow.ts decides the season and removes every layer entirely outside December;
+   reduced motion and motion off stop them. The footer's "Snow off" word is the pause.
+   Ink is a plain hex per theme because the canvas reads it — a step of the accent toward
+   white on the light ground, near-white on dark. */
 .snow {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 40; /* under the nav (50), so flakes never cross the bar */
-  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: -1; /* above the section ground, below its content */
   pointer-events: none;
-  --snow-ink: color-mix(in oklab, var(--accent) 58%, #fff);
+  --snow-ink: #8f97f4;
+}
+.snow--hero {
+  z-index: 0; /* the hero's fold background is a z-index:0 child */
 }
 html[data-theme="dark"] .snow {
-  --snow-ink: color-mix(in oklab, #fff 82%, var(--accent));
-}
-.snow__flake {
-  position: absolute;
-  top: 0;
-  border-radius: 50%;
-  background: var(--snow-ink);
-  opacity: var(--snow-a, 0.5);
-  animation-name: snow-fall, snow-flicker;
-  animation-timing-function: linear, ease-in-out;
-  animation-iteration-count: infinite, infinite;
-  transform: translate3d(0, -12vh, 0);
-}
-/* the mid and near layers: blurred, so the three sizes read as depth, not three effects */
-.snow__flake--md {
-  filter: blur(var(--snow-blur, 1px));
-}
-.snow__flake--lg {
-  filter: blur(var(--snow-blur, 2px));
-  background: radial-gradient(
-    circle at 34% 30%,
-    #fff 0%,
-    var(--snow-ink) 58%,
-    transparent 100%
-  );
-  box-shadow: 0 0 10px color-mix(in oklab, var(--snow-ink) 40%, transparent);
-}
-@keyframes snow-fall {
-  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
-  50% { transform: translate3d(calc(var(--snow-drift, 0px) * 0.55), 50vh, 0) rotate(170deg); }
-  100% { transform: translate3d(var(--snow-drift, 0px), 112vh, 0) rotate(340deg); }
-}
-@keyframes snow-flicker {
-  0%, 100% { opacity: calc(var(--snow-a, 0.5) * 0.45); }
-  50% { opacity: var(--snow-a, 0.5); }
-}
-/* a lighter phone field: drop two thirds of the fine flakes */
-@media (max-width: 639px) {
-  .snow__flake--sm:nth-child(3n) {
-    display: none;
-  }
+  --snow-ink: #eef3ff;
 }
 html[data-snow="off"] .snow,
 html[data-motion="off"] .snow {
